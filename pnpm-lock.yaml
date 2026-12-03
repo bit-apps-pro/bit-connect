@@ -9,6 +9,7 @@ overrides:
   brace-expansion@<1.1.21: ^1.1.21
   brace-expansion@>=2.0.0 <2.1.7: ^2.1.7
   brace-expansion@>=5.0.0 <5.0.12: ^5.0.12
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
   fast-uri@<3.1.9: ^3.1.9
   glob@>=9.0.0 <14.0.2: ^14.0.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
@@ -16,6 +17,7 @@ overrides:
   postcss-selector-parser@<6.1.5: ^6.1.5
   shell-quote@<1.11.0: ^1.11.0
   source-map-js@<1.2.2: ^1.2.2
+  ws@>=8.0.0 <8.23.0: ^8.23.1
   yargs-parser@<5.0.1: ^5.0.1
 
 importers:
@@ -241,7 +243,7 @@ importers:
         version: 8.69.0(eslint@9.39.5(jiti@1.21.7))(typescript@5.9.3)
       '@vitejs/plugin-react':
         specifier: ^4.7.0
-        version: 4.7.0(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))
+        version: 4.7.0(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))
       '@vitest/coverage-v8':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
@@ -420,8 +422,8 @@ importers:
         specifier: ^3.4.19
         version: 3.4.19(yaml@2.9.0)
       terser:
-        specifier: ^5.51.2
-        version: 5.51.2
+        specifier: ^5.51.4
+        version: 5.51.4
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -433,13 +435,13 @@ importers:
         version: 5.2.0(typescript@5.9.3)
       vite:
         specifier: ^6.4.6
-        version: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)
+        version: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)
       vite-tsconfig-paths:
         specifier: ^5.1.4
-        version: 5.1.4(typescript@5.9.3)(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))
+        version: 5.1.4(typescript@5.9.3)(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))
+        version: 4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))
 
 packages:
 
@@ -3487,8 +3489,8 @@ packages:
   cross-fetch@3.2.0:
     resolution: {integrity: sha512-Q+xVJLoGOeIMXZmbUK4HYk+69cQH6LudR0Vu/pRm2YlU/hDV9CiS0gKUMaWY5f2NeUH9C1nV3bsTlCo0FsTV1Q==}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   cspell-config-lib@8.19.4:
@@ -6782,8 +6784,8 @@ packages:
   tannin@1.2.0:
     resolution: {integrity: sha512-U7GgX/RcSeUETbV7gYgoz8PD7Ni4y95pgIP/Z6ayI3CfhSujwKEBlGFTCRN+Aqnuyf4AN2yHL+L8x+TCGjb9uA==}
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -7286,8 +7288,8 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -10067,7 +10069,7 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@vitejs/plugin-react@4.7.0(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))':
+  '@vitejs/plugin-react@4.7.0(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.7)
@@ -10075,7 +10077,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
-      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)
+      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -10091,7 +10093,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))
+      vitest: 4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -10102,14 +10104,14 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.1
 
-  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))':
+  '@vitest/mocker@4.1.12(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
       msw: 2.15.0(@types/node@22.20.1)(typescript@5.9.3)
-      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)
+      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -10138,7 +10140,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.1
-      vitest: 4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))
+      vitest: 4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))
 
   '@vitest/utils@4.1.12':
     dependencies:
@@ -10772,7 +10774,7 @@ snapshots:
 
   cross-env@7.0.3:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
 
   cross-fetch@3.2.0(encoding@0.1.13):
     dependencies:
@@ -10780,7 +10782,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -11607,7 +11609,7 @@ snapshots:
       '@types/estree': 1.0.9
       ajv: 6.15.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
@@ -12003,7 +12005,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.21.3
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -12445,7 +12447,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.21.3
+      ws: 8.23.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -14659,7 +14661,7 @@ snapshots:
     dependencies:
       '@tannin/plural-forms': 1.1.0
 
-  terser@5.51.2:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.18.0
@@ -15005,18 +15007,18 @@ snapshots:
       remove-trailing-separator: 1.1.0
       replace-ext: 1.0.1
 
-  vite-tsconfig-paths@5.1.4(typescript@5.9.3)(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)):
+  vite-tsconfig-paths@5.1.4(typescript@5.9.3)(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)):
     dependencies:
       debug: 4.4.3
       globrex: 0.1.2
       tsconfck: 3.1.6(typescript@5.9.3)
     optionalDependencies:
-      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)
+      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0):
+  vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -15031,13 +15033,13 @@ snapshots:
       less: 4.9.1
       sass: 1.104.0
       stylus: 0.62.0
-      terser: 5.51.2
+      terser: 5.51.4
       yaml: 2.9.0
 
-  vitest@4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)):
+  vitest@4.1.12(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(happy-dom@21.0.4)(jsdom@26.1.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0))
+      '@vitest/mocker': 4.1.12(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -15054,7 +15056,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.1
-      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.2)(yaml@2.9.0)
+      vite: 6.4.6(@types/node@22.20.1)(jiti@1.21.7)(less@4.9.1)(sass@1.104.0)(stylus@0.62.0)(terser@5.51.4)(yaml@2.9.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.20.1
@@ -15193,7 +15195,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@8.21.3: {}
+  ws@8.23.1: {}
 
   xdg-basedir@5.1.0: {}
 
