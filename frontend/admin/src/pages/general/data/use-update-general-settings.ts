@@ -21,7 +21,12 @@ export default function useUpdateGeneralSettings() {
         method: 'POST'
       }),
     mutationKey: ['general-settings', 'update'],
-    onSuccess: () => {
+    onSuccess: response => {
+      // The answer holds what was stored, in the same shape the screen reads.
+      // Put it in the cache first: the refetch below is cancelled if the
+      // screen closes before it ends (the onboarding step closes at once), and
+      // a cancelled fetch puts the old values back.
+      queryClient.setQueryData(['general-settings'], response)
       queryClient.invalidateQueries({ queryKey: ['general-settings'] })
     }
   })
