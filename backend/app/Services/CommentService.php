@@ -70,7 +70,10 @@ final class CommentService
             throw new CommentRejected(esc_html($e->getMessage()), 422);
         }
 
-        $attachments = array_map('intval', $attachments);
+        // Only the commenter's own uploads that no topic holds. Any other ID is
+        // dropped: a later edit that removes it would otherwise release
+        // another member's file to the cleanup.
+        $attachments = UploadClaims::ownedBy($attachments, get_current_user_id(), [0]);
 
         if (!self::hasSubstance($content, $attachments)) {
             throw new CommentRejected(esc_html__('Comment content is required.', 'bit-connect'), 422);
@@ -132,7 +135,7 @@ final class CommentService
 
         // The files attached to the reply and the pictures placed in it are in
         // use now, so the cleanup of unused uploads leaves them alone.
-        UploadClaims::claim(array_merge($attachments, UploadClaims::idsInContent($content)));
+        UploadClaims::claim(array_merge($attachments, UploadClaims::ownedBy(UploadClaims::idsInContent($content), $currentUser->ID)));
 
         $comment = get_comment($commentId);
         if (!$comment) {

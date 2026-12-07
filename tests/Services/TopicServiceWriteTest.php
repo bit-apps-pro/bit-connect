@@ -136,11 +136,27 @@ final class TopicServiceWriteTest extends TestCase
 
     public function testANewTopicAdoptsTheFilesUploadedWithIt(): void
     {
-        $this->seedAttachment(90);
+        $this->seedAttachment(90, 0, self::EDITOR);
 
         $created = $this->topics->createTopic(['attachments' => [90], 'post_title' => 'Hello']);
 
         $this->assertSame($created['ID'], $GLOBALS['__wp_posts'][90]->post_parent);
+    }
+
+    /**
+     * Linking another member's file would take it from its post, and a later
+     * edit that removed it would hand it to the cleanup of unused uploads.
+     */
+    public function testANewTopicDoesNotTakeAnotherMembersFile(): void
+    {
+        $this->seedTopic(30, []);
+        $this->seedAttachment(90, 30, self::AUTHOR);
+        $this->seedAttachment(91, 0, self::AUTHOR);
+
+        $this->topics->createTopic(['attachments' => [90, 91], 'post_title' => 'Hello']);
+
+        $this->assertSame(30, $GLOBALS['__wp_posts'][90]->post_parent);
+        $this->assertSame(0, $GLOBALS['__wp_posts'][91]->post_parent);
     }
 
     public function testATopicThatCouldNotBeCreatedIsReportedAsNothing(): void
@@ -286,11 +302,42 @@ final class TopicServiceWriteTest extends TestCase
     public function testAFileAddedToATopicIsLinkedToIt(): void
     {
         $this->seedTopic(20, []);
-        $this->seedAttachment(90);
+        $this->seedAttachment(90, 0, self::AUTHOR);
 
         $this->topics->updateTopic(20, ['attachments' => [90]]);
 
         $this->assertSame(20, $GLOBALS['__wp_posts'][90]->post_parent);
+    }
+
+    /** The file list must name only the topic author's own uploads. */
+    public function testAnEditDoesNotTakeAnotherMembersFile(): void
+    {
+        $this->seedTopic(20, []);
+        $this->seedTopic(30, ['post_author' => self::EDITOR]);
+        $this->seedAttachment(90, 0, self::EDITOR);
+        $this->seedAttachment(91, 30, self::AUTHOR);
+
+        $this->topics->updateTopic(20, ['attachments' => [90, 91]]);
+
+        $this->assertSame(0, $GLOBALS['__wp_posts'][90]->post_parent);
+        $this->assertSame(30, $GLOBALS['__wp_posts'][91]->post_parent);
+    }
+
+    /**
+     * A topic saved before the save path checked ownership can hold another
+     * member's file. Removing it unlinks it but never queues it for deletion.
+     */
+    public function testRemovingAnotherMembersFileDoesNotHandItToTheCleanup(): void
+    {
+        $this->seedTopic(20, []);
+        $this->seedAttachment(90, 20, self::EDITOR);
+        UploadClaims::recordUpload(90);
+        UploadClaims::claim([90]);
+
+        $this->topics->updateTopic(20, ['attachments' => []]);
+
+        $this->assertSame(0, $GLOBALS['__wp_posts'][90]->post_parent);
+        $this->assertSame('', get_post_meta(90, UploadClaims::PENDING_META, true));
     }
 
     /**
@@ -356,6 +403,42 @@ final class TopicServiceWriteTest extends TestCase
         $this->assertNotSame('', get_post_meta(90, UploadClaims::PENDING_META, true));
 
         unset($GLOBALS['__wp_attachment_urls']);
+    }
+
+    /**
+     * A comment saved before the save path checked ownership can name any
+     * file in the media library. Only the comment author's own files show.
+     */
+    public function testACommentShowsOnlyItsAuthorsOwnFiles(): void
+    {
+        $GLOBALS['__wp_users'][self::AUTHOR] = (object) ['ID' => self::AUTHOR];
+        $this->seedComment(50, 20);
+        $this->seedAttachment(90, 0, self::AUTHOR);
+        $this->seedAttachment(91, 0, self::EDITOR);
+        $GLOBALS['__wp_comment_meta'][50] = ['_bit_connect_comment_attachments' => [90, 91]];
+
+        $ids = array_column(TopicService::formatCommentAttachments(50), 'id');
+
+        $this->assertSame([90], $ids);
+
+        $GLOBALS['__wp_comment_meta'] = [];
+    }
+
+    /**
+     * Deleting a user and giving their content to another user moves the
+     * files but not the comment. The comment must still show its files.
+     */
+    public function testACommentByADeletedUserStillShowsItsFiles(): void
+    {
+        $this->seedComment(50, 20);
+        $this->seedAttachment(90, 0, self::EDITOR);
+        $GLOBALS['__wp_comment_meta'][50] = ['_bit_connect_comment_attachments' => [90]];
+
+        $ids = array_column(TopicService::formatCommentAttachments(50), 'id');
+
+        $this->assertSame([90], $ids);
+
+        $GLOBALS['__wp_comment_meta'] = [];
     }
 
     public function testAnUpdateThatSaysNothingAboutFilesLeavesThemAlone(): void

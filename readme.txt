@@ -220,6 +220,9 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 
 == Changelog ==
 
+= 1.2.1 =
+* Security: a member can attach only their own uploads to a comment or a post. Before, a member could use a comment edit to delete a file of another user. Reported by: viethoang2508.
+
 = 1.2.0 =
 * Fixed: after the setup wizard, the Settings screen shows the portal title that you saved. Before, it showed the old title until you opened the screen again.
 * The admin sidebar has a place at its foot for controls that other plugins add.

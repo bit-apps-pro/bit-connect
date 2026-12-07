@@ -74,4 +74,36 @@ final class UploadClaimsTest extends TestCase
         $this->assertNotSame('', get_post_meta(11, UploadClaims::PENDING_META, true));
         $this->assertSame('', get_post_meta(12, UploadClaims::PENDING_META, true));
     }
+
+    /**
+     * A post or comment may hold only its author's files. The IDs come from
+     * the request, so any other file in the media library could be named.
+     */
+    public function testOnlyTheUsersOwnAttachmentsAreAccepted(): void
+    {
+        $GLOBALS['__wp_posts'] = [
+            21 => $this->post(21, 'attachment', 5, 0),
+            22 => $this->post(22, 'attachment', 6, 0),
+            23 => $this->post(23, 'page', 5, 0),
+            24 => $this->post(24, 'attachment', 5, 40),
+        ];
+
+        $this->assertSame([21, 24], UploadClaims::ownedBy([21, 22, 23, 24, 99, 0, -1, 21], 5));
+        $this->assertSame([21], UploadClaims::ownedBy([21, 24], 5, [0]));
+        $this->assertSame([21, 24], UploadClaims::ownedBy(['21', '24'], 5, [0, 40]));
+        $this->assertSame([], UploadClaims::ownedBy([21], 0));
+
+        $GLOBALS['__wp_posts'] = [];
+    }
+
+    private function post(int $id, string $type, int $author, int $parent): \WP_Post
+    {
+        $post = new \WP_Post();
+        $post->ID = $id;
+        $post->post_type = $type;
+        $post->post_author = $author;
+        $post->post_parent = $parent;
+
+        return $post;
+    }
 }

@@ -2,6 +2,8 @@
 
 namespace BitApps\BitConnect\Services;
 
+use WP_Post;
+
 // Prevent direct script access
 if (!defined('ABSPATH')) {
     exit;
@@ -69,6 +71,38 @@ final class UploadClaims
                 self::markPending($id);
             }
         }
+    }
+
+    /**
+     * The attachments among the IDs that the user uploaded.
+     *
+     * A post or comment may hold only its author's own files. The IDs come
+     * from the request, so without this check a member could name any file in
+     * the media library: link it to their post, read its address, or remove
+     * it from their post again and so have it deleted.
+     *
+     * @param int[]      $attachmentIds
+     * @param null|int[] $parents       the post_parent values to accept; null accepts any
+     *
+     * @return int[]
+     */
+    public static function ownedBy(array $attachmentIds, int $userId, ?array $parents = null): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            self::ids($attachmentIds),
+            static function (int $id) use ($userId, $parents): bool {
+                $attachment = get_post($id);
+
+                return $attachment instanceof WP_Post
+                    && $attachment->post_type === 'attachment'
+                    && (int) $attachment->post_author === $userId
+                    && ($parents === null || \in_array((int) $attachment->post_parent, $parents, true));
+            }
+        ));
     }
 
     /**

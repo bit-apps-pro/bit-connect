@@ -18,6 +18,7 @@ use BitApps\BitConnect\Model\Vote;
 use BitApps\BitConnect\Services\Events\EventPayload;
 use BitApps\BitConnect\Services\Events\Events;
 use BitApps\BitConnect\Services\Events\TopicPublication;
+use WP_Comment;
 use WP_Post;
 use WP_Query;
 use WP_Term;
@@ -477,9 +478,14 @@ class TopicService
 
         // Link attachments to the topic via post_parent: the files attached
         // below it, and the pictures and videos placed in its text.
-        $attached = !empty($data['attachments']) && \is_array($data['attachments']) ? array_map('intval', $data['attachments']) : [];
+        // Only the author's own uploads that no other topic holds: linking
+        // takes a file away from its post, and a later edit that removes it
+        // releases it to the cleanup.
         $created = get_post($postId);
         $authorId = $created instanceof WP_Post ? (int) $created->post_author : 0;
+        $attached = !empty($data['attachments']) && \is_array($data['attachments'])
+            ? UploadClaims::ownedBy($data['attachments'], $authorId, [0, $postId])
+            : [];
         $linked = array_merge($attached, $this->inlineUploads((string) ($data['post_content'] ?? ''), $authorId, $postId));
 
         foreach (array_unique($linked) as $attachmentId) {
@@ -555,6 +561,7 @@ class TopicService
 
         // Read before the write, while $existingPost still holds the old words.
         $contentChanged = EditAttributionService::postContentChanged($existingPost, $data);
+        $oldContent = (string) $existingPost->post_content;
 
         $result = wp_update_post($postData);
 
@@ -607,12 +614,18 @@ class TopicService
             $inline = $this->inlineUploads($content, (int) $existingPost->post_author, $id);
 
             if (isset($data['attachments'])) {
-                $attached = \is_array($data['attachments']) ? array_map('intval', $data['attachments']) : [];
+                // A file the topic holds already may stay. A new one must be
+                // the author's own upload that no other topic holds.
+                $submitted = \is_array($data['attachments']) ? array_map('intval', $data['attachments']) : [];
+                $attached = array_merge(
+                    array_values(array_intersect($submitted, array_keys(get_attached_media('', $id)))),
+                    UploadClaims::ownedBy($submitted, (int) $existingPost->post_author, [0, $id])
+                );
             } else {
                 // Only the text changed: the files below it stay as they were.
                 $attached = array_map(
                     'intval',
-                    array_diff(array_keys(get_attached_media('', $id)), $this->inlineUploads((string) $existingPost->post_content, (int) $existingPost->post_author, $id))
+                    array_diff(array_keys(get_attached_media('', $id)), $this->inlineUploads($oldContent, (int) $existingPost->post_author, $id))
                 );
             }
 
@@ -632,7 +645,9 @@ class TopicService
                     $removed[] = $existing->ID;
                 }
             }
-            UploadClaims::release($removed);
+            // Only the author's own: a topic saved before the save path
+            // checked this can hold another member's file.
+            UploadClaims::release(UploadClaims::ownedBy($removed, (int) $existingPost->post_author));
 
             // Link new attachments to the topic
             foreach ($newAttachmentIds as $attachmentId) {
@@ -670,7 +685,7 @@ class TopicService
         // WordPress does not delete a post's media with it: it moves them to
         // the post's parent, which for a topic is nothing. The members' own
         // uploads go to the daily cleanup instead of staying behind forever.
-        $media = array_keys(get_attached_media('', $id));
+        $media = UploadClaims::ownedBy(array_keys(get_attached_media('', $id)), (int) $post->post_author);
 
         // Read before the delete: afterwards the post cannot describe itself.
         $announced = TopicPublication::isAnnounced($post);
@@ -781,6 +796,18 @@ class TopicService
         $formatted = [];
 
         if (!empty($attachmentIds) && \is_array($attachmentIds)) {
+            // Only the comment author's own files. A comment saved before the
+            // save path checked this can name any file in the media library.
+            // When the author's account was deleted, WordPress gave their
+            // files to another user but left the comment as it was, so the
+            // check cannot apply: the stored list shows as it is.
+            $comment = get_comment($commentId);
+            if (!$comment instanceof WP_Comment) {
+                $attachmentIds = [];
+            } elseif (get_userdata((int) $comment->user_id)) {
+                $attachmentIds = UploadClaims::ownedBy($attachmentIds, (int) $comment->user_id);
+            }
+
             foreach ($attachmentIds as $attachmentId) {
                 $attachmentId = (int) $attachmentId;
                 $attachment = get_post($attachmentId);
@@ -946,17 +973,7 @@ class TopicService
      */
     private function inlineUploads(string $content, int $authorId, int $topicId): array
     {
-        return array_values(array_filter(
-            UploadClaims::idsInContent($content),
-            static function (int $attachmentId) use ($authorId, $topicId): bool {
-                $attachment = get_post($attachmentId);
-
-                return $attachment instanceof WP_Post
-                    && $attachment->post_type === 'attachment'
-                    && (int) $attachment->post_author === $authorId
-                    && \in_array((int) $attachment->post_parent, [0, $topicId], true);
-            }
-        ));
+        return UploadClaims::ownedBy(UploadClaims::idsInContent($content), $authorId, [0, $topicId]);
     }
 
     /**

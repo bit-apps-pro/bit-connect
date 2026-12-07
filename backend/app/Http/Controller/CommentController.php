@@ -192,11 +192,24 @@ final class CommentController
             return Response::error($e->getMessage(), 422);
         }
 
-        $newAttachmentIds = $request->attachments !== null
-            ? array_map('intval', (array) $request->attachments)
-            : null;
+        $authorId = (int) $comment->user_id;
+        $oldAttachmentIds = get_comment_meta($commentId, '_bit_connect_comment_attachments', true);
+        $oldAttachmentIds = \is_array($oldAttachmentIds) ? array_map('intval', $oldAttachmentIds) : [];
 
-        $keptAttachmentIds = $newAttachmentIds ?? (array) get_comment_meta($commentId, '_bit_connect_comment_attachments', true);
+        // Only the author's own uploads. A file the comment holds already may
+        // stay; a new one must also be free of any topic, as on create. Any
+        // other ID is dropped.
+        $newAttachmentIds = null;
+        if ($request->attachments !== null) {
+            $submitted = array_values(array_unique(array_map('intval', (array) $request->attachments)));
+            $allowed = array_merge(
+                UploadClaims::ownedBy(array_intersect($submitted, $oldAttachmentIds), $authorId),
+                UploadClaims::ownedBy(array_diff($submitted, $oldAttachmentIds), $authorId, [0])
+            );
+            $newAttachmentIds = array_values(array_intersect($submitted, $allowed));
+        }
+
+        $keptAttachmentIds = $newAttachmentIds ?? $oldAttachmentIds;
 
         if (!CommentService::hasSubstance($content, array_filter($keptAttachmentIds))) {
             return Response::error(__('Comment content is required.', 'bit-connect'), 422);
@@ -249,15 +262,10 @@ final class CommentController
         }
 
         if ($newAttachmentIds !== null) {
-            $oldAttachmentIds = get_comment_meta($commentId, '_bit_connect_comment_attachments', true);
-            if (!\is_array($oldAttachmentIds)) {
-                $oldAttachmentIds = [];
-            }
-
-            $removedIds = array_diff(array_map('intval', $oldAttachmentIds), $newAttachmentIds);
-            foreach ($removedIds as $removedId) {
-                wp_delete_attachment($removedId, true);
-            }
+            // A removed file goes to the daily cleanup, not to a delete here,
+            // and only when the author uploaded it: a comment saved before
+            // this check can still hold another member's file.
+            UploadClaims::release(UploadClaims::ownedBy(array_diff($oldAttachmentIds, $newAttachmentIds), $authorId));
 
             if (!empty($newAttachmentIds)) {
                 update_comment_meta($commentId, '_bit_connect_comment_attachments', $newAttachmentIds);
@@ -266,7 +274,7 @@ final class CommentController
             }
         }
 
-        UploadClaims::claim(array_merge($newAttachmentIds ?? [], UploadClaims::idsInContent($content)));
+        UploadClaims::claim(array_merge($newAttachmentIds ?? [], UploadClaims::ownedBy(UploadClaims::idsInContent($content), $authorId)));
 
         $updatedComment = get_comment($commentId);
         if (!$updatedComment) {

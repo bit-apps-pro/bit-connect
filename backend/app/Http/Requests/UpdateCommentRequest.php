@@ -35,9 +35,10 @@ final class UpdateCommentRequest extends Request
     public function rules()
     {
         return [
-            'id'          => ['required', 'integer', 'min:1'],
-            'content'     => ['required', 'string'],
-            'attachments' => ['nullable', 'array'],
+            'id'            => ['required', 'integer', 'min:1'],
+            'content'       => ['required', 'string'],
+            'attachments'   => ['nullable', 'array'],
+            'attachments.*' => ['nullable', 'integer', 'min:1'],
         ];
     }
 
