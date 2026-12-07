@@ -69,14 +69,15 @@ final class UpdateTopicRequest extends Request
             // clearing a capability override is always available. Omitting the
             // field leaves the stored status alone, so an author editing a
             // private topic keeps it private.
-            'post_status' => ['nullable', 'string', new InRule(['publish'])],
-            'attachments' => ['nullable', 'array'],
-            'topic-types' => ['nullable', 'integer', 'min:1'],
-            'stages'      => ['nullable', 'min:1'],
-            'statuses'    => ['nullable', 'integer', 'min:1'],
-            'tags'        => ['nullable', 'array', 'max:' . PostingLimits::TOPIC_TAGS_CEILING],
-            'tags.*'      => ['nullable', new TagRefRule()],
-            'is_locked'   => ['nullable', 'boolean'],
+            'post_status'   => ['nullable', 'string', new InRule(['publish'])],
+            'attachments'   => ['nullable', 'array'],
+            'attachments.*' => ['nullable', 'integer', 'min:1'],
+            'topic-types'   => ['nullable', 'integer', 'min:1'],
+            'stages'        => ['nullable', 'min:1'],
+            'statuses'      => ['nullable', 'integer', 'min:1'],
+            'tags'          => ['nullable', 'array', 'max:' . PostingLimits::TOPIC_TAGS_CEILING],
+            'tags.*'        => ['nullable', new TagRefRule()],
+            'is_locked'     => ['nullable', 'boolean'],
         ];
 
         // A taxonomy another plugin files topics under — see TopicTaxonomies.

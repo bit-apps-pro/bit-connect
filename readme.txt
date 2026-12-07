@@ -4,7 +4,7 @@ Tags: community, forum, discussion, feedback, roadmap
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,11 @@ Yes. Bit Connect Pro lets you create public or private groups, add different typ
 One, described under *External Services* above: the Bit Apps API, which is contacted only from the Support screen. The public portal contacts no third party; its typeface is bundled with the plugin. The plugin collects no usage or diagnostic data and sends nothing about your site, your members or your settings anywhere.
 
 == Changelog ==
+
+= 1.2.1 =
+* Security: a member can attach only their own uploads to a comment or a post. Before, a member could use a comment edit to delete a file of another user. Reported by: viethoang2508.
+* Fixed: when a member edits a comment, its paragraphs and lists stay. Before, the edit joined all the text into one line.
+* Fixed: you can save a comment edit that changes only the attached files.
 
 = 1.2.0 =
 * Fixed: after the setup wizard, the Settings screen shows the portal title that you saved. Before, it showed the old title until you opened the screen again.

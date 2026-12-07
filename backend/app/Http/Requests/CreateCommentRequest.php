@@ -36,10 +36,11 @@ final class CreateCommentRequest extends Request
     public function rules()
     {
         return [
-            'id'          => ['required', 'integer', 'min:1'],
-            'content'     => ['required', 'string'],
-            'parent_id'   => ['nullable', 'integer', 'min:1'],
-            'attachments' => ['nullable', 'array'],
+            'id'            => ['required', 'integer', 'min:1'],
+            'content'       => ['required', 'string'],
+            'parent_id'     => ['nullable', 'integer', 'min:1'],
+            'attachments'   => ['nullable', 'array'],
+            'attachments.*' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

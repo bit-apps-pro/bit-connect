@@ -40,7 +40,7 @@ final class CreateTopicRequest extends Request
     public function rules()
     {
         $rules = [
-            'post_title'   => ['required', 'string', 'sanitize:text', 'max:200'],
+            'post_title' => ['required', 'string', 'sanitize:text', 'max:200'],
             // Optional here, as it already is on edit. The form decides when a
             // topic needs words: an empty editor posts markup of its own, so
             // requiring the field never kept a wordless topic out anyway.
@@ -53,8 +53,9 @@ final class CreateTopicRequest extends Request
             // is a statement of what this plugin does rather than a gate on it.
             // Hiding a reported topic is moderation's, and goes through
             // ContentVisibilityService rather than this request.
-            'post_status' => ['nullable', 'string', new InRule(['publish'])],
-            'attachments' => ['nullable', 'array'],
+            'post_status'   => ['nullable', 'string', new InRule(['publish'])],
+            'attachments'   => ['nullable', 'array'],
+            'attachments.*' => ['nullable', 'integer', 'min:1'],
             // Required when the admin made it so (Settings → Topic form), and
             // enforced here rather than only in the portal's form, which is
             // just one of the ways a topic gets created.
@@ -76,12 +77,12 @@ final class CreateTopicRequest extends Request
     public function messages()
     {
         $messages = [
-            'post_title.required'   => 'The post title is required.',
-            'post_title.max'        => 'The post title cannot exceed 200 characters.',
-            'post_name.string'      => 'The post slug must be a string.',
-            'post_name.max'         => 'The post slug cannot exceed 200 characters.',
-            'post_content.max'      => 'The post description is too long.',
-            'topic-type'            => 'Each topic must be a valid ID.',
+            'post_title.required' => 'The post title is required.',
+            'post_title.max'      => 'The post title cannot exceed 200 characters.',
+            'post_name.string'    => 'The post slug must be a string.',
+            'post_name.max'       => 'The post slug cannot exceed 200 characters.',
+            'post_content.max'    => 'The post description is too long.',
+            'topic-type'          => 'Each topic must be a valid ID.',
 
             'topic-types.required' => 'Choose a topic.',
 

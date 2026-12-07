@@ -2193,13 +2193,15 @@ if (!function_exists('get_attached_media')) {
     {
         $postId = is_object($postId) ? (int) $postId->ID : (int) $postId;
 
-        return array_values(
-            array_filter(
-                $GLOBALS['__wp_posts'] ?? [],
-                static fn ($post) => ($post->post_type ?? '') === 'attachment'
-                    && (int) ($post->post_parent ?? 0) === $postId
-            )
-        );
+        // Keyed by attachment ID, as WordPress returns it.
+        $media = [];
+        foreach ($GLOBALS['__wp_posts'] ?? [] as $post) {
+            if (($post->post_type ?? '') === 'attachment' && (int) ($post->post_parent ?? 0) === $postId) {
+                $media[(int) $post->ID] = $post;
+            }
+        }
+
+        return $media;
     }
 }
 
