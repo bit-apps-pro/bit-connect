@@ -224,6 +224,7 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 * Security: a member can attach only their own uploads to a comment or a post. Before, a member could use a comment edit to delete a file of another user. Reported by: viethoang2508.
 * Fixed: when a member edits a comment, its paragraphs and lists stay. Before, the edit joined all the text into one line.
 * Fixed: you can save a comment edit that changes only the attached files.
+* Fixed: when a comment is deleted, its files are removed by the daily cleanup of unused uploads.
 
 = 1.2.0 =
 * Fixed: after the setup wizard, the Settings screen shows the portal title that you saved. Before, it showed the old title until you opened the screen again.
