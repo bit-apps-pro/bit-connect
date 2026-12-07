@@ -2,6 +2,8 @@
 
 namespace BitApps\BitConnect\Services;
 
+use BitApps\BitConnect\Deps\BitApps\WPKit\Hooks\Hooks;
+use WP_Comment;
 use WP_Post;
 
 // Prevent direct script access
@@ -36,6 +38,33 @@ final class UploadClaims
 
     /** Uploads deleted per cleanup run, so one run cannot time out on a backlog. */
     private const BATCH = 100;
+
+    public static function registerHooks(): void
+    {
+        Hooks::addAction('delete_comment', [self::class, 'handleCommentDeleted'], 10, 2);
+    }
+
+    /**
+     * Hand a deleted comment's files to the cleanup.
+     *
+     * Runs before WordPress removes the comment's meta, so the list is still
+     * there. Only the comment author's own files that no topic holds: a
+     * comment saved before the save path checked this can name another
+     * member's file.
+     *
+     * @param int|string      $commentId
+     * @param null|WP_Comment $comment
+     */
+    public static function handleCommentDeleted($commentId, $comment = null): void
+    {
+        $ids = get_comment_meta((int) $commentId, '_bit_connect_comment_attachments', true);
+
+        if (!\is_array($ids) || !$comment instanceof WP_Comment) {
+            return;
+        }
+
+        self::release(self::ownedBy($ids, (int) $comment->user_id, [0]));
+    }
 
     public static function markPending(int $attachmentId): void
     {

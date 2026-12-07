@@ -171,6 +171,18 @@ describe('QuillEditor submit', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(editor()).toHaveTextContent('hello')
   })
+
+  // An edit that only changes the files below the comment sends the loaded
+  // text without a key pressed.
+  it('can send the text it was opened with, untouched', async () => {
+    const onSubmit = vi.fn(() => Promise.resolve(false))
+    render(<QuillEditor defaultValue="<p>first</p><p>second</p>" onSubmit={onSubmit} />)
+
+    await waitFor(() => expect(submit()).toBeEnabled(), settled)
+    await userEvent.click(submit())
+
+    expect(onSubmit).toHaveBeenCalledWith('<p>first</p>\n<p>second</p>')
+  })
 })
 
 describe('QuillEditor media delete button', () => {

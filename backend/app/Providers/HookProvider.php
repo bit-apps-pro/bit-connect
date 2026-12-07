@@ -31,6 +31,7 @@ use BitApps\BitConnect\Services\ReportService;
 use BitApps\BitConnect\Services\StageHistoryService;
 use BitApps\BitConnect\Services\TagApprovalService;
 use BitApps\BitConnect\Services\TopicService;
+use BitApps\BitConnect\Services\UploadClaims;
 use BitApps\BitConnect\Services\UserStatsService;
 use BitApps\BitConnect\SSR\Seo\PortalSitemap;
 use BitApps\BitConnect\SSR\Seo\SeoMeta;
@@ -130,6 +131,10 @@ class HookProvider
         // Pending reports close when their topic or comment is deleted, from
         // the portal or from wp-admin.
         ReportService::registerHooks();
+
+        // A deleted comment's files go to the cleanup of unused uploads, from
+        // the portal or from wp-admin.
+        UploadClaims::registerHooks();
 
         // When a topic last moved stage, sent with each topic.
         // Global for the same reason: an admin moves topics from wp-admin.

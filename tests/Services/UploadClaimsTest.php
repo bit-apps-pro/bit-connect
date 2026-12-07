@@ -96,6 +96,33 @@ final class UploadClaimsTest extends TestCase
         $GLOBALS['__wp_posts'] = [];
     }
 
+    /**
+     * A deleted comment's own files go to the cleanup. Another member's file
+     * that an old comment named is left alone.
+     */
+    public function testADeletedCommentHandsOnlyItsAuthorsFilesToTheCleanup(): void
+    {
+        $GLOBALS['__wp_posts'] = [
+            21 => $this->post(21, 'attachment', 5, 0),
+            22 => $this->post(22, 'attachment', 6, 0),
+        ];
+        UploadClaims::recordUpload(21);
+        UploadClaims::recordUpload(22);
+        UploadClaims::claim([21, 22]);
+        $GLOBALS['__wp_comment_meta'][70] = ['_bit_connect_comment_attachments' => [21, 22]];
+        $comment = new \WP_Comment();
+        $comment->comment_ID = 70;
+        $comment->user_id = 5;
+
+        UploadClaims::handleCommentDeleted(70, $comment);
+
+        $this->assertNotSame('', get_post_meta(21, UploadClaims::PENDING_META, true));
+        $this->assertSame('', get_post_meta(22, UploadClaims::PENDING_META, true));
+
+        $GLOBALS['__wp_posts'] = [];
+        $GLOBALS['__wp_comment_meta'] = [];
+    }
+
     private function post(int $id, string $type, int $author, int $parent): \WP_Post
     {
         $post = new \WP_Post();

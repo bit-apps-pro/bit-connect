@@ -443,6 +443,12 @@ function QuillEditorInner({
 
     if (defaultValueRef.current) {
       quill.setContents(quill.clipboard.convert({ html: unwrapVideoFigures(defaultValueRef.current) }))
+      // The text-change listener below is not on yet, so the loaded text
+      // would leave the submit button off until the member typed. An edit
+      // that only changes the files below the text must be able to save, and
+      // sends the loaded text as it is.
+      contentRef.current = formatForWordPress(quill.getSemanticHTML())
+      setHasContent(hasSubmittableContent(quill))
     }
     extrasRef.current.onUpdate?.(quill)
 

@@ -226,12 +226,28 @@ final class CommentController
         // nothing left to tell an edit from the original.
         $contentChanged = $content !== $comment->comment_content;
 
+        // CommentSanitizerService already ran wp_kses() with the comment
+        // allowlist, as on create. For a member, wp_update_comment() runs
+        // core's much smaller comment allowlist again, and it adds that filter
+        // back when it is removed. That pass removes every paragraph and list,
+        // so the sanitized text is put back after it, for this one write.
+        $keepSanitized = static function (array $data) use ($commentId, $content): array {
+            if ((int) ($data['comment_ID'] ?? 0) === (int) $commentId) {
+                $data['comment_content'] = $content;
+            }
+
+            return $data;
+        };
+        add_filter('wp_update_comment_data', $keepSanitized);
+
         $result = wp_update_comment(
             [
                 'comment_ID'      => $commentId,
                 'comment_content' => $content,
             ]
         );
+
+        remove_filter('wp_update_comment_data', $keepSanitized);
 
         if (is_wp_error($result)) {
             return Response::error('Failed to update comment: ' . $result->get_error_message(), 500);
@@ -262,10 +278,14 @@ final class CommentController
         }
 
         if ($newAttachmentIds !== null) {
-            // A removed file goes to the daily cleanup, not to a delete here,
-            // and only when the author uploaded it: a comment saved before
-            // this check can still hold another member's file.
-            UploadClaims::release(UploadClaims::ownedBy(array_diff($oldAttachmentIds, $newAttachmentIds), $authorId));
+            // A file the author removes is deleted at once, as the member
+            // expects. Only the author's own file that no topic holds: a
+            // comment saved before this check can still hold another
+            // member's file, and that one is only unlinked.
+            $removedIds = UploadClaims::ownedBy(array_diff($oldAttachmentIds, $newAttachmentIds), $authorId, [0]);
+            foreach ($removedIds as $removedId) {
+                wp_delete_attachment($removedId, true);
+            }
 
             if (!empty($newAttachmentIds)) {
                 update_comment_meta($commentId, '_bit_connect_comment_attachments', $newAttachmentIds);
