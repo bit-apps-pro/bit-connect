@@ -220,23 +220,23 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 
 == Changelog ==
 
-= 1.2.1 =
+= 1.2.1 (December 7, 2026) =
 * Security: a member can attach only their own uploads to a comment or a post. Before, a member could use a comment edit to delete a file of another user. Reported by: viethoang2508.
 * Fixed: when a member edits a comment, its paragraphs and lists stay. Before, the edit joined all the text into one line.
 * Fixed: you can save a comment edit that changes only the attached files.
 * Fixed: when a comment is deleted, the daily cleanup of unused uploads removes its files.
 
-= 1.2.0 =
+= 1.2.0 (December 3, 2026) =
 * Fixed: after the setup wizard, the Settings screen shows the portal title that you saved. Before, it showed the old title until you opened the screen again.
 * The admin sidebar has a place at its foot for controls that other plugins add.
 * Updated the build packages that had security alerts.
 
-= 1.1.1 =
+= 1.1.1 (November 23, 2026) =
 * Fixed: theme styles do not change the buttons and fields of the portal. Some themes, for example Astra, put their styles in the page.
 * Fixed: the parts of the portal that load later, for example the post text, keep their styles.
 * The portal loads each theme stylesheet one time only.
 
-= 1.1.0 =
+= 1.1.0 (November 9, 2026) =
 * New: the plugin sends a WordPress action for each forum event. Automation tools, for example Bit Integrations and Bit Flows, can use these actions as triggers.
 * Post events: a post is published, edited or deleted, the status of a post changes, and a post gets a vote.
 * Comment and member events: a comment is added, edited or deleted. A member follows an item, changes their profile, registers or logs in.
@@ -250,24 +250,24 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 * Fixed: the checkboxes in the admin have a border on all screens.
 * Fixed: the plugin escapes the comment error messages.
 
-= 1.0.8 =
+= 1.0.8 (October 29, 2026) =
 * The portal loads faster. The first download is smaller, and the pickers, the notification panel and the preferences form load when you open them.
 * A topic opens at once from the list. The portal does not load the topic again.
 * Fixed: the portal shows the spinner until its files finish the download.
 * Fixed: the topic page shows the loading skeleton, not a blank page.
 * Fixed: the portal content does not stay invisible after an animation.
 
-= 1.0.7 =
+= 1.0.7 (October 22, 2026) =
 * Page cache plugins can keep the portal pages. The plugin clears them when a post, a comment, a vote or a setting changes.
 * JavaScript optimisers do not delay, combine or remove the portal's start-up files.
 * If a security token expires, the portal gets a new token and sends the request again.
 * Links to an old archive address go to the new address after a rename.
 * Fixed: all findings from the WordPress.org Plugin Check.
 
-= 1.0.6 =
+= 1.0.6 (October 19, 2026) =
 * Maintenance release. The features do not change.
 
-= 1.0.5 =
+= 1.0.5 (October 19, 2026) =
 * The admin dashboard loads faster.
 * Page caches do not keep the plugin's REST responses.
 * Fixed: report rows show the topic title.
@@ -276,12 +276,12 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 * Fixed: the media delete button in the editor hides when you scroll.
 * Fixed: an undo in the editor does not remove an uploaded file.
 
-= 1.0.4 =
+= 1.0.4 (October 19, 2026) =
 * The authentication settings show if WordPress lets visitors register.
 * The plugin name is now "Bit Connect".
 * Fixed: translated text shows numbered placeholders and percent signs correctly.
 
-= 1.0.3 =
+= 1.0.3 (October 19, 2026) =
 * The portal loads faster. The page includes the data for its first requests.
 * Comments, pins and status changes show at once, before the server answers.
 * The plugin says "comment", not "reply", in buttons, notices and emails.
@@ -289,7 +289,7 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 * Fixed: a new comment on a comment shows at once. Its thread opens.
 * Fixed: a cached guest page does not fail because of an old security token.
 
-= 1.0.2 =
+= 1.0.2 (October 18, 2026) =
 * The plugin now calls topics "posts" and topic types "topics".
 * The admin can show the Following link in the portal sidebar.
 * The dashboard shows Activity before Needs Attention. The stat labels do not show "Total".
@@ -299,14 +299,14 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 * Fixed: dashboard cards have no gap under short content, and the stage gauge total stays inside the ring.
 * Fixed: options saved with autoload set to false stay that way.
 
-= 1.0.1 =
+= 1.0.1 (September 21, 2026) =
 * Removed reply upvoting and author-only private topics.
 * Removed automatic hiding of reported content and its report threshold setting. Reports are queued for a moderator to decide.
 * Settings screens no longer show disabled controls.
 * The Outfit typeface now ships with the plugin instead of loading from Google Fonts, so the portal contacts no third party.
 * Members register with the site's default role, through WordPress's own registration checks.
 
-= 1.0.0 =
+= 1.0.0 (September 6, 2026) =
 * First stable release.
 
 = 0.1.0 =
