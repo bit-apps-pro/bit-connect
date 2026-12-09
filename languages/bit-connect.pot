@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bit Connect 1.2.1\n"
+"Project-Id-Version: Bit Connect 1.2.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bit-connect\n"
 "Last-Translator: Bit Apps <developer@bitapps.pro>\n"
 "Language-Team: Bit Apps <support@bitapps.pro>\n"
@@ -1431,6 +1431,10 @@ msgstr ""
 #: backend/app/Views/PluginPageActions.php:29
 #: backend/i18n/frontend-strings.php:32
 msgid "Support"
+msgstr ""
+
+#: backend/app/Views/Body.php:21
+msgid "You need to enable JavaScript to run this app."
 msgstr ""
 
 #: backend/i18n/frontend-strings.php:8

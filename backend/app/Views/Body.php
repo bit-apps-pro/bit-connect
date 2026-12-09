@@ -15,9 +15,13 @@ class Body
         // phpcs:disable WordPress.Security.EscapeOutput.HeredocOutputNotEscaped
         // phpcs:disable Generic.Files.LineLength.MaxExceeded
 
+        // WordPress 7.2 parses wp_kses() input with the HTML API. That parser
+        // stops at an opening <noscript> and drops all of the content after it,
+        // so the app root disappeared. The notice is echoed separately.
+        echo '<noscript>' . esc_html__('You need to enable JavaScript to run this app.', 'bit-connect') . '</noscript>';
+
         $allowedTags = [
-            'noscript' => [],
-            'div'      => [
+            'div' => [
                 'id'    => [],
                 'style' => []
             ],
@@ -55,7 +59,6 @@ class Body
 
         echo wp_kses(
             <<<'HTML'
-<noscript>You need to enable JavaScript to run this app.</noscript>
 <div id=bit-apps-root>
   <div style=display:flex;flex-direction:column;justify-content:center;align-items:center;height:90vh;font-family:Tahoma,Geneva,Verdana,sans-serif;>
        <svg width="215" height="38" viewBox="0 0 215 38" fill="none" xmlns="http://www.w3.org/2000/svg">
