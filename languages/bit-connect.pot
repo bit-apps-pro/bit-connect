@@ -1433,6 +1433,10 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
+#: backend/app/Views/Body.php:21
+msgid "You need to enable JavaScript to run this app."
+msgstr ""
+
 #: backend/i18n/frontend-strings.php:8
 msgid "404"
 msgstr ""
