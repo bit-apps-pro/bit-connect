@@ -2409,6 +2409,30 @@ require_once __DIR__ . '/doubles/services-functions.php';
 
 require_once __DIR__ . '/doubles/wpdb.php';
 
+if (!function_exists('wp_cache_delete')) {
+    // No object cache here: the stores the stubs read are the only copy.
+    function wp_cache_delete($key, $group = ''): bool
+    {
+        return true;
+    }
+}
+
+if (!function_exists('wp_using_ext_object_cache')) {
+    // No object cache unless a test says so: transients would reach wp_options.
+    function wp_using_ext_object_cache($using = null): bool
+    {
+        return (bool) ($GLOBALS['__wp_ext_object_cache'] ?? false);
+    }
+}
+
+if (!function_exists('wp_hash')) {
+    // A keyed hash, like the real one: a test can tell it from a bare md5.
+    function wp_hash($data, $scheme = 'auth'): string
+    {
+        return hash_hmac('md5', (string) $data, 'test-salt-' . $scheme);
+    }
+}
+
 require_once __DIR__ . '/doubles/extension-points.php';
 
 if (!class_exists('WP_REST_Request')) {

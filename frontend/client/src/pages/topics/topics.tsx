@@ -16,6 +16,7 @@ import { LuArrowUp, LuSlidersHorizontal, LuX } from 'react-icons/lu'
 import { useParams, useSearchParams } from 'react-router'
 
 import config from '@/config/config'
+import { useAdminSettingsStore } from '@/store/admin-settings.zustand'
 import { usePostsStore } from '@/store/posts.zustand'
 import { useTaxonomiesStoreSelect } from '@/store/use-taxonomies-store'
 
@@ -64,7 +65,12 @@ export default function Topics({ archiveFilter, showArchiveHeader = true }: Topi
   const { notificationApi } = useContext(NotifyContext)
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('search') || ''
-  const sortBy = searchParams.get('sort') || 'newest'
+  const viewCounts = useAdminSettingsStore(state => state.settings.viewCounts)
+  const requestedSort = searchParams.get('sort') || 'newest'
+  // The server orders by views only while everyone sees the counts
+  // (TopicViewService::mayOrderByViews). Otherwise a `?sort=views` link is
+  // the newest-first list, and the chip and the picker say so.
+  const sortBy = requestedSort === 'views' && viewCounts !== 'everyone' ? 'newest' : requestedSort
   const visibility = searchParams.get('visibility') || ''
   const myTopics = readFilter(searchParams, 'my_topics')
   // A named list counts only while the sort control offers it; a stale
@@ -214,6 +220,8 @@ export default function Topics({ archiveFilter, showArchiveHeader = true }: Topi
       activeChips.push({ key: 'sort', label: __('My Posts'), onRemove: clearSort })
     } else if (visibility === 'private') {
       activeChips.push({ key: 'sort', label: __('Private'), onRemove: clearSort })
+    } else if (sortBy === 'views') {
+      activeChips.push({ key: 'sort', label: __('Most viewed'), onRemove: clearSort })
     } else if (sortBy !== 'newest') {
       activeChips.push({ key: 'sort', label: __('Oldest'), onRemove: clearSort })
     }

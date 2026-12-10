@@ -47,7 +47,7 @@ final class GetAllTopicsRequest extends Request
 
     public function rules()
     {
-        // `sortBy` is newest, oldest or votes, and anything else reads as
+        // `sortBy` is newest, oldest, votes or views, and anything else reads as
         // newest — see TopicController::all(). Lenient on purpose: it arrives
         // from the listing's `?sort=`, and a stale link should not fail the list.
         $rules = [

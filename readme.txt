@@ -218,6 +218,10 @@ Yes. Bit Connect Pro lets you create public or private groups, add different typ
 
 One, described under *External Services* above: the Bit Apps API, which is contacted only from the Support screen. The public portal contacts no third party; its typeface is bundled with the plugin. The plugin collects no usage or diagnostic data and sends nothing about your site, your members or your settings anywhere.
 
+= How does the plugin count post views? =
+
+The plugin counts one view for each person who opens a post, one time each day. It does not count the author of the post or search engine crawlers. To find a repeat view from a guest, the plugin keeps a salted hash of the guest's IP address and a random browser ID for one day. It does not keep the IP address. The browser ID is stored in the browser's local storage. It is not a cookie and it does not identify the person. In Settings > Posts, you can show view counts to everyone, to the author and moderators only, or to nobody.
+
 == Changelog ==
 
 = 1.2.2 (December 9, 2026) =

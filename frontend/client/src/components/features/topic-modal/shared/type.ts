@@ -178,6 +178,11 @@ export interface Topic {
     topic_types: null | Term
   }
   to_ping: string
+  /**
+   * How many times the topic was read — see TopicViewService.php. Null when the
+   * forum does not show view counts to this reader.
+   */
+  views?: null | number
   vote: {
     hasVoted: boolean
     total: number

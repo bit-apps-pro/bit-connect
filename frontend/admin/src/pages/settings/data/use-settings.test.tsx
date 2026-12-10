@@ -26,7 +26,8 @@ describe('the settings screen’s values', () => {
       stored({
         cleanup: { deleteDataOnUninstall: true },
         topicAccess: { comment: false, upvote: false },
-        topicFormFields: { topicType: 'optional' }
+        topicFormFields: { topicType: 'optional' },
+        viewCounts: 'staff'
       }) as never
     )
     const { wrapper } = createQueryWrapper()
@@ -38,8 +39,21 @@ describe('the settings screen’s values', () => {
     expect(result.current.settings).toEqual({
       cleanup: { deleteDataOnUninstall: true },
       topicAccess: { comment: false, upvote: false },
-      topicFormFields: { topicType: 'optional' }
+      topicFormFields: { topicType: 'optional' },
+      viewCounts: 'staff'
     })
+  })
+
+  // Not a choice the screen offers, so it cannot be drawn as selected.
+  it('reads an unknown view-count choice as everyone', async () => {
+    vi.mocked(request).mockResolvedValue(stored({ topicAccess: {}, viewCounts: 'friends' }) as never)
+    const { wrapper } = createQueryWrapper()
+
+    const { result } = renderHook(() => useSettings(), { wrapper })
+
+    await waitFor(() => expect(result.current.isSettingsFetching).toBe(false))
+
+    expect(result.current.settings.viewCounts).toBe('everyone')
   })
 
   it('fills in the sections an older install never saved', async () => {

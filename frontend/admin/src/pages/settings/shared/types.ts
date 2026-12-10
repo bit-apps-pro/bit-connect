@@ -23,6 +23,9 @@ export interface TopicFormFieldsSettings {
   topicType: TopicFieldMode
 }
 
+/** Who sees how many times a post was read — see TopicViewService.php. */
+export type ViewCountVisibility = 'everyone' | 'nobody' | 'staff'
+
 /**
  * No moderation group. This plugin queues reports for a moderator and never
  * acts on them by itself, so it holds no threshold to show or save; the
@@ -33,12 +36,14 @@ export interface Settings {
   cleanup: CleanupSettings
   topicAccess: TopicAccessSettings
   topicFormFields: TopicFormFieldsSettings
+  viewCounts: ViewCountVisibility
 }
 
 export interface SettingsFormData {
   cleanup: CleanupSettings
   topicAccess: TopicAccessSettings
   topicFormFields: TopicFormFieldsSettings
+  viewCounts: ViewCountVisibility
 }
 
 // ---- Authentication Settings ------------------------------------------------

@@ -9,6 +9,7 @@ import VoteBox from '@pages/Post/ui/voteBox/VoteBox'
 import StageIcon from '@utilities/stage-icon'
 import { tagLabel } from '@utilities/tag-filter/tag-params'
 import UserLink from '@utilities/user-link'
+import ViewCount from '@utilities/view-count'
 import { archivePath } from '@utils/listing-path'
 import { Flex, Tag } from 'antd'
 import { useEffect, useRef } from 'react'
@@ -260,6 +261,10 @@ export default function TopicCard({
               </span>
             </Flex>
           )}
+
+          {/* Beside the comments, the same size: both say how much attention
+              the topic had. Absent when the forum does not show views. */}
+          <ViewCount className="bc-text-xs sm:bc-text-sm" views={topic.views} />
 
           {/* Where the topic was posted, as plain meta beside who and when. */}
           {TopicCardTerms && <TopicCardTerms topic={topic} />}

@@ -17,6 +17,7 @@ import LoginGate from '@/components/features/login-warning-modal/ui/login-gate'
 import { useAdminSettingsStore } from '@/store/admin-settings.zustand'
 import { useAuthStore } from '@/store/auth.zustand'
 import { TopicNotFoundError } from '@/store/data/fetch-post-api'
+import { recordViewApi } from '@/store/data/record-view-api'
 import { type ForumCapability } from '@/store/helper/capabilities'
 import { useSinglePostStore } from '@/store/single-post.zustand'
 import { type Comment } from '@/types/post'
@@ -81,6 +82,13 @@ export default function PostDetailsPage() {
       })
     }
   }, [postName, fetchPostByName])
+
+  // One view each time a topic opens, keyed on its id so moving between topics
+  // counts each. The server and record-view-api decide whether it is a repeat.
+  const viewedId = post?.post_name && isSameSlug(post.post_name, postName ?? '') ? post.ID : 0
+  useEffect(() => {
+    if (viewedId) recordViewApi(viewedId)
+  }, [viewedId])
 
   useEffect(() => {
     fetchSettings().catch(error_ =>
