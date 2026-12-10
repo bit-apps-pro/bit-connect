@@ -35,7 +35,7 @@ final class TopicViewController
         // The same answer whether or not the view counted: the reader has
         // nothing to do differently, and a "no" would tell a script when its
         // daily list is full.
-        TopicViewService::record($post, get_current_user_id(), $userAgent);
+        TopicViewService::record($post, get_current_user_id(), $userAgent, (string) ($request->reader ?? ''));
 
         return Response::success(['recorded' => true]);
     }

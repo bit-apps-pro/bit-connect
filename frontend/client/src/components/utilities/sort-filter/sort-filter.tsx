@@ -40,7 +40,9 @@ export default function SortFilter({
     if (view && views.some(offered => offered.value === view)) return VIEW_PREFIX + view
     if (readFilter(searchParams, 'my_topics') === 'true') return 'my_topics'
     if (searchParams.get('visibility') === 'private') return 'private'
-    return searchParams.get('sort') ?? 'newest'
+    const sort = searchParams.get('sort') ?? 'newest'
+    // Read as the server reads it: no view order unless everyone sees counts.
+    return sort === 'views' && viewCounts !== 'everyone' ? 'newest' : sort
   })()
 
   const handleChange = (value: string) => {
@@ -74,9 +76,7 @@ export default function SortFilter({
       // Only where everyone sees view counts: with the counts hidden, the
       // order would still show which posts have the most views, and the
       // server ignores it (TopicViewService::mayOrderByViews).
-      ...(viewCounts === 'everyone' || currentValue === 'views'
-        ? [{ label: __('Most viewed'), value: 'views' }]
-        : []),
+      ...(viewCounts === 'everyone' ? [{ label: __('Most viewed'), value: 'views' }] : []),
       // The Private filter is dropped with the feature: without it the option
       // is a filter that can only ever come back empty, since this plugin has
       // no code that makes a topic private. It stays while the visitor is

@@ -1,7 +1,7 @@
 import postRequest from '@utils/request/post'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { recordViewApi } from './record-view-api'
+import { readerId, recordViewApi } from './record-view-api'
 
 vi.mock('@utils/request/post', () => ({ default: vi.fn() }))
 
@@ -21,7 +21,28 @@ describe('recording a view', () => {
   it('sends one view for a topic the browser has not reported', () => {
     recordViewApi(9)
 
-    expect(postRequest).toHaveBeenCalledWith('posts/9/view', { body: {}, keepalive: true })
+    expect(postRequest).toHaveBeenCalledWith('posts/9/view', {
+      body: { reader: expect.stringMatching(/^[a-f0-9]{32}$/) },
+      keepalive: true
+    })
+  })
+
+  // Guests behind one shared address are told apart by this ID.
+  it('sends the same reader ID on every view from this browser', () => {
+    recordViewApi(9)
+    recordViewApi(10)
+
+    const [first, second] = vi.mocked(postRequest).mock.calls.map(
+      call => (call[1]?.body as { reader: string }).reader
+    )
+    expect(first).toBe(second)
+    expect(readerId()).toBe(first)
+  })
+
+  it('replaces a stored reader ID that has the wrong shape', () => {
+    window.localStorage.setItem('bc_reader', 'not-an-id')
+
+    expect(readerId()).toMatch(/^[a-f0-9]{32}$/)
   })
 
   it('sends nothing for the same topic again the same day', () => {

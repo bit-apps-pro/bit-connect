@@ -51,7 +51,7 @@ final class TopicViewServiceTest extends TestCase
         $GLOBALS['__wp_options'] = [];
         $GLOBALS['__wp_caps'] = [];
         $GLOBALS['__wp_current_user_id'] = 0;
-        unset($_SERVER['REMOTE_ADDR']);
+        unset($_SERVER['REMOTE_ADDR'], $GLOBALS['__wpdb_lock']);
     }
 
     // -----------------------------------------------------------------------
@@ -134,6 +134,92 @@ final class TopicViewServiceTest extends TestCase
         $this->assertStringNotContainsString('203.0.113.9', serialize($GLOBALS['__wp_transients']));
     }
 
+    /**
+     * A bare md5 of an IPv4 address is reversed in seconds. The key uses the
+     * site's salted hash.
+     */
+    public function testAGuestsKeyIsASaltedHash(): void
+    {
+        TopicViewService::record($this->topic(), 0, self::BROWSER);
+
+        $keys = implode(' ', array_keys($GLOBALS['__wp_transients']));
+
+        $this->assertStringNotContainsString(md5('g203.0.113.9|'), $keys);
+        $this->assertStringNotContainsString(md5('203.0.113.9'), $keys);
+        $this->assertStringContainsString(wp_hash('g203.0.113.9|'), $keys);
+    }
+
+    /**
+     * Guests behind one proxy or CDN share an address. Their browser IDs keep
+     * them apart.
+     */
+    public function testGuestsOnOneAddressWithDifferentBrowsersCountSeparately(): void
+    {
+        TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(1));
+        TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(2));
+
+        $this->assertSame(2, TopicViewService::count(self::TOPIC));
+    }
+
+    public function testAGuestWithTheSameBrowserIdWhoReloadsAddsNothing(): void
+    {
+        TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(1));
+
+        $this->assertFalse(TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(1)));
+        $this->assertSame(1, TopicViewService::count(self::TOPIC));
+    }
+
+    /**
+     * An ID in the wrong shape is ignored, not trusted as a separate reader.
+     */
+    public function testAMalformedBrowserIdReadsAsNoId(): void
+    {
+        TopicViewService::record($this->topic(), 0, self::BROWSER);
+
+        $this->assertFalse(TopicViewService::record($this->topic(), 0, self::BROWSER, 'not-an-id'));
+    }
+
+    /**
+     * A script that sends a new browser ID on each request cannot add more
+     * than the address's daily budget.
+     */
+    public function testOneAddressAddsAtMost500GuestViewsADay(): void
+    {
+        for ($i = 1; $i <= 500; ++$i) {
+            TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId($i));
+        }
+
+        $this->assertFalse(TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(501)));
+        $this->assertSame(500, TopicViewService::count(self::TOPIC));
+
+        // Members are not part of a guest budget.
+        $this->assertTrue(TopicViewService::record($this->topic(), self::READER, self::BROWSER));
+    }
+
+    /**
+     * When another request holds the reader's lock, the view is dropped: one
+     * view lost is better than one view counted twice.
+     */
+    public function testAViewIsDroppedWhenTheLockIsNotFree(): void
+    {
+        $GLOBALS['__wpdb_lock'] = '0';
+
+        $this->assertFalse(TopicViewService::record($this->topic(), self::READER, self::BROWSER));
+        $this->assertSame(0, TopicViewService::count(self::TOPIC));
+    }
+
+    /**
+     * The first view creates the one meta row; later views add to it in SQL.
+     */
+    public function testTheTotalIsOneRowThatLaterViewsAddTo(): void
+    {
+        TopicViewService::record($this->topic(), self::READER, self::BROWSER);
+        TopicViewService::record($this->topic(), 4, self::BROWSER);
+
+        $this->assertSame(2, TopicViewService::count(self::TOPIC));
+        $this->assertSame(2, (int) $GLOBALS['__wp_post_meta'][self::TOPIC][TopicViewService::META_VIEW_COUNT]);
+    }
+
     public function testTheAuthorsOwnViewIsNotCounted(): void
     {
         $this->assertFalse(TopicViewService::record($this->topic(), self::AUTHOR, self::BROWSER));
@@ -155,6 +241,30 @@ final class TopicViewServiceTest extends TestCase
         $topic->post_status = 'bit_connect_hidden';
 
         $this->assertFalse(TopicViewService::record($topic, self::READER, self::BROWSER));
+    }
+
+    /**
+     * Members open private topics, so those collect views too. Otherwise each
+     * one shows 0 for ever.
+     */
+    public function testAPrivateTopicIsCounted(): void
+    {
+        $topic = $this->topic();
+        $topic->post_status = 'private';
+
+        $this->assertTrue(TopicViewService::record($topic, self::READER, self::BROWSER));
+        $this->assertSame(1, TopicViewService::forPayload($topic));
+    }
+
+    /**
+     * A topic that never collects views sends no count, not a 0 for ever.
+     */
+    public function testAHiddenTopicSendsNoCount(): void
+    {
+        $topic = $this->topic();
+        $topic->post_status = 'bit_connect_hidden';
+
+        $this->assertNull(TopicViewService::forPayload($topic));
     }
 
     public function testAnotherPostTypeIsNotCounted(): void
@@ -308,6 +418,12 @@ final class TopicViewServiceTest extends TestCase
                 return $this->vars[$key] ?? $default;
             }
         };
+    }
+
+    /** A browser ID in the shape record-view-api.ts makes. */
+    private static function readerId(int $n): string
+    {
+        return md5('browser-' . $n);
     }
 
     private function setVisibility(string $value): void

@@ -2417,6 +2417,14 @@ if (!function_exists('wp_cache_delete')) {
     }
 }
 
+if (!function_exists('wp_hash')) {
+    // A keyed hash, like the real one: a test can tell it from a bare md5.
+    function wp_hash($data, $scheme = 'auth'): string
+    {
+        return hash_hmac('md5', (string) $data, 'test-salt-' . $scheme);
+    }
+}
+
 require_once __DIR__ . '/doubles/extension-points.php';
 
 if (!class_exists('WP_REST_Request')) {

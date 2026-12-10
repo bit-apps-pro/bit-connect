@@ -29,6 +29,38 @@ function markSeen(postId: number) {
   }
 }
 
+const READER_KEY = 'bc_reader'
+
+/**
+ * A random ID for this browser, made on the first view and kept.
+ *
+ * Guests who share one address (a proxy, a CDN, an office network) are then
+ * separate readers on the server. It is not a login and it is not trusted
+ * alone: the server pairs it with the address and caps what one address can
+ * add each day. With storage blocked, it is a new ID on each page, and the
+ * address cap still holds.
+ */
+export function readerId(): string {
+  try {
+    const stored = window.localStorage.getItem(READER_KEY)
+    if (stored && /^[a-f0-9]{32}$/.test(stored)) return stored
+  } catch {
+    // Storage blocked: fall through to a new ID.
+  }
+
+  const bytes = new Uint8Array(16)
+  window.crypto.getRandomValues(bytes)
+  const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+
+  try {
+    window.localStorage.setItem(READER_KEY, id)
+  } catch {
+    // Private mode or a full store: this page uses the ID once.
+  }
+
+  return id
+}
+
 /**
  * Tells the server a reader opened the topic.
  *
@@ -40,8 +72,8 @@ export function recordViewApi(postId: number): void {
 
   markSeen(postId)
 
-  postRequest<Record<string, never>, { recorded: boolean }>(`posts/${postId}/view`, {
-    body: {},
+  postRequest<{ reader: string }, { recorded: boolean }>(`posts/${postId}/view`, {
+    body: { reader: readerId() },
     keepalive: true
   }).catch(() => {
     // Nothing to tell the reader: the page does not depend on it.

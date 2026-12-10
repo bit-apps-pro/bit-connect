@@ -139,6 +139,12 @@ class WpdbDouble
     {
         $GLOBALS['__wpdb_calls'][] = ['method' => 'get_var', 'query' => $query];
 
+        // TopicViewService's named lock: free unless a test sets
+        // $GLOBALS['__wpdb_lock'] to '0' to say another request holds it.
+        if (str_starts_with((string) $query, 'SELECT GET_LOCK(')) {
+            return $GLOBALS['__wpdb_lock'] ?? '1';
+        }
+
         return $GLOBALS['__wpdb_get_var'] ?? null;
     }
 

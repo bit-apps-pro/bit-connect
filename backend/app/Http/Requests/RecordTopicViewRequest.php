@@ -7,12 +7,14 @@ if (!defined('ABSPATH')) {
 }
 
 use BitApps\BitConnect\Deps\BitApps\WPKit\Http\Request\Request;
+use BitApps\BitConnect\Http\Rules\PatternRule;
 use BitApps\BitConnect\Services\PortalAccess;
 
 /**
  * Request input properties.
  *
- * @property int $id
+ * @property int         $id
+ * @property null|string $reader
  */
 final class RecordTopicViewRequest extends Request
 {
@@ -35,6 +37,9 @@ final class RecordTopicViewRequest extends Request
     {
         return [
             'id' => ['required', 'integer', 'min:1'],
+            // The browser's random ID (record-view-api.ts). It tells apart
+            // guests who share one address; see TopicViewService::record().
+            'reader' => ['nullable', 'string', new PatternRule('/^[a-f0-9]{32}$/')],
         ];
     }
 
