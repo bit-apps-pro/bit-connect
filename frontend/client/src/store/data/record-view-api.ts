@@ -3,7 +3,42 @@ import postRequest from '@utils/request/post'
 /** How long one reader's view of a topic lasts before another one counts. */
 const VIEW_WINDOW_MS = 24 * 60 * 60 * 1000
 
-const storageKey = (postId: number) => `bc_viewed:${postId}`
+/** One storage entry: `{ [postId]: time sent }` for the last day. */
+const VIEWED_KEY = 'bc_viewed'
+
+/** Earlier builds kept one `bc_viewed:<id>` key for each topic, for ever. */
+const LEGACY_PREFIX = 'bc_viewed:'
+
+/** The most topics the list keeps; the server caps a reader at 300 a day. */
+const MAX_ENTRIES = 300
+
+type ViewedMap = Record<string, number>
+
+/** The list from the last day. Storage that is blocked or broken reads as empty. */
+function readViewed(now: number): ViewedMap {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(VIEWED_KEY) ?? '{}')
+    if (!parsed || typeof parsed !== 'object') return {}
+
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>).filter(
+        ([, at]) => typeof at === 'number' && now - at < VIEW_WINDOW_MS
+      )
+    ) as ViewedMap
+  } catch {
+    return {}
+  }
+}
+
+/** Removes the one-key-for-each-topic entries that earlier builds left. */
+function removeLegacyKeys() {
+  const legacy: string[] = []
+  for (let index = 0; index < window.localStorage.length; index++) {
+    const key = window.localStorage.key(index)
+    if (key?.startsWith(LEGACY_PREFIX)) legacy.push(key)
+  }
+  for (const key of legacy) window.localStorage.removeItem(key)
+}
 
 /**
  * Whether this browser already sent a view for the topic in the last day.
@@ -13,17 +48,22 @@ const storageKey = (postId: number) => `bc_viewed:${postId}`
  * as "not seen", and the server then refuses the repeat.
  */
 function seenRecently(postId: number): boolean {
-  try {
-    const at = Number(window.localStorage.getItem(storageKey(postId)))
-    return at > 0 && Date.now() - at < VIEW_WINDOW_MS
-  } catch {
-    return false
-  }
+  return String(postId) in readViewed(Date.now())
 }
 
+/**
+ * Adds the topic to the list. Each write drops entries older than a day, so
+ * the list stays small however many topics the browser opens.
+ */
 function markSeen(postId: number) {
   try {
-    window.localStorage.setItem(storageKey(postId), String(Date.now()))
+    const now = Date.now()
+    const entries = Object.entries({ ...readViewed(now), [postId]: now })
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, MAX_ENTRIES)
+
+    window.localStorage.setItem(VIEWED_KEY, JSON.stringify(Object.fromEntries(entries)))
+    removeLegacyKeys()
   } catch {
     // Private mode or a full store: the server's own list still holds.
   }

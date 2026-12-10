@@ -40,9 +40,11 @@ use WP_Query;
  *   one address. A client can change its ID at will, so one address adds at
  *   most GUEST_ADDRESS_MAX views in a day, whatever IDs it sends.
  *
- * Addresses and IDs are hashed with the site's secret salt (wp_hash) into
- * transient names and kept for one day. Without the salt, a hash of an IPv4
- * address is easy to reverse.
+ * Addresses and IDs are hashed with the site's secret salt (wp_hash) and kept
+ * for one day. Without the salt, a hash of an IPv4 address is easy to reverse.
+ * All guests behind one address share one transient, and a site with no
+ * object cache takes at most GUEST_ADDRESSES_MAX new addresses a day, so
+ * guests cannot fill wp_options.
  *
  * Each reader's list is read and written under a database lock (GET_LOCK), and
  * so is the first view of a topic, which creates its meta row. Without the
@@ -98,6 +100,16 @@ final class TopicViewService
      */
     private const GUEST_ADDRESS_MAX = 500;
 
+    /** Transient that counts the guest addresses admitted today. */
+    private const GUEST_TALLY = 'bit_connect_guest_tally';
+
+    /**
+     * The most new guest addresses the site takes in a day, when it has no
+     * object cache (see admitNewAddress()). A forum with more different guests
+     * than this in one day should have an object cache.
+     */
+    private const GUEST_ADDRESSES_MAX = 5000;
+
     /** Seconds to wait for a lock before the view is dropped. */
     private const LOCK_WAIT = 2;
 
@@ -106,8 +118,15 @@ final class TopicViewService
      * browser. Not a full list — a bot that does not say what it is gets
      * through — but it removes the crawlers that run scripts and fetch a page
      * often.
+     *
+     * "bot" counts only as the end of a product name followed by a version,
+     * a dash or a separator ("Googlebot/2.1", "Slackbot-LinkExpanding",
+     * "PetalBot;"), or as a word of its own. A bare substring also matched
+     * phone models such as "CUBOT X30", whose owners are real readers.
+     * "+http" is the contact link that crawlers put in their user agent; no
+     * browser sends one.
      */
-    private const BOT_PATTERN = '/bot|crawl|spider|slurp|preview|headless|facebookexternalhit|lighthouse|pingdom|python-requests|curl\/|wget/i';
+    private const BOT_PATTERN = '~[a-z]bot[/\-_;)]|\bbot\b|telegrambot|\+https?:|crawl|spider|slurp|\bpreview\b|headless|facebookexternalhit|lighthouse|pingdom|python-requests|curl/|wget~i';
 
     /**
      * @return array<int, string>
@@ -158,13 +177,13 @@ final class TopicViewService
                 return false;
             }
 
-            $guest = 'g' . $address . '|' . (preg_match('/^[a-f0-9]{32}$/', $reader) ? $reader : '');
+            $reader = preg_match('/^[a-f0-9]{32}$/', $reader) ? $reader : '';
 
             // One lock for the address covers every guest behind it, so the
             // address budget and each guest's list change together.
             $counted = self::withLock(
                 'seen:a' . $address,
-                static fn () => self::markSeen($guest, $postId, $address)
+                static fn () => self::markGuestSeen($address, $reader, $postId)
             );
         }
 
@@ -278,33 +297,24 @@ final class TopicViewService
     }
 
     /**
-     * Records the topic in the reader's list for today. Call under the
-     * reader's lock (withLock).
+     * Records the topic in a member's list for today. Call under the member's
+     * lock (withLock).
      *
-     * One transient per reader, not per reader and topic: a guest reading
+     * One transient per member, not per member and topic: a member reading
      * forty topics writes one row to wp_options, not forty. Entries older than
      * a day are dropped as the list is written.
      *
-     * @param string $address for a guest, the address whose daily budget the
-     *                        view uses; '' for a member
-     *
-     * @return bool false when the reader already has a view on this topic
-     *              today, has reached MAX_SEEN, or the address has no budget left
+     * @return bool false when the member already has a view on this topic
+     *              today, or has reached MAX_SEEN
      */
-    private static function markSeen(string $viewer, int $postId, string $address = ''): bool
+    private static function markSeen(string $viewer, int $postId): bool
     {
         $key = self::SEEN_PREFIX . wp_hash($viewer);
         $seen = get_transient($key);
-        $seen = \is_array($seen) ? $seen : [];
         $now = time();
-
-        $seen = array_filter($seen, static fn ($at) => (int) $at > $now - DAY_IN_SECONDS);
+        $seen = self::recent(\is_array($seen) ? $seen : [], $now);
 
         if (isset($seen[$postId]) || \count($seen) >= self::MAX_SEEN) {
-            return false;
-        }
-
-        if ($address !== '' && !self::spendGuestBudget($address, $now)) {
             return false;
         }
 
@@ -315,28 +325,114 @@ final class TopicViewService
     }
 
     /**
-     * Takes one view from the address's guest budget for the day.
+     * Records the topic in a guest's list for today. Call under the address's
+     * lock (withLock).
      *
-     * @return bool false when the address already added GUEST_ADDRESS_MAX
-     *              guest views in the last day
+     * All guests behind one address share one transient: the day's budget
+     * and each browser's list. A site with no object cache keeps transients
+     * in wp_options, and one entry for each browser would add two rows for
+     * every new visitor. The entry is small: it holds at most
+     * GUEST_ADDRESS_MAX views.
+     *
+     * @param string $reader the browser's ID, or '' when it sent none
+     *
+     * @return bool false when this browser already has a view on this topic
+     *              today, has reached MAX_SEEN, the address has no budget
+     *              left, or the site takes no more new addresses today
      */
-    private static function spendGuestBudget(string $address, int $now): bool
+    private static function markGuestSeen(string $address, string $reader, int $postId): bool
     {
         $key = self::GUEST_ADDRESS_PREFIX . wp_hash($address);
-        $budget = get_transient($key);
+        $entry = get_transient($key);
+        $now = time();
 
-        if (!\is_array($budget) || (int) ($budget['since'] ?? 0) <= $now - DAY_IN_SECONDS) {
-            $budget = ['since' => $now, 'used' => 0];
+        if (!\is_array($entry) || (int) ($entry['since'] ?? 0) <= $now - DAY_IN_SECONDS) {
+            // A new day for this address. Seen lists carry over, so a reload
+            // just after the budget resets is still a repeat.
+            $seen = \is_array($entry) && \is_array($entry['seen'] ?? null) ? $entry['seen'] : [];
+
+            if (!\is_array($entry) && !self::admitNewAddress($now)) {
+                return false;
+            }
+
+            $entry = ['since' => $now, 'used' => 0, 'seen' => $seen];
         }
 
-        if ((int) $budget['used'] >= self::GUEST_ADDRESS_MAX) {
+        if ((int) $entry['used'] >= self::GUEST_ADDRESS_MAX) {
             return false;
         }
 
-        $budget['used'] = (int) $budget['used'] + 1;
-        set_transient($key, $budget, max(1, (int) $budget['since'] + DAY_IN_SECONDS - $now));
+        // The browser's ID is random and names no one, but it is hashed too:
+        // a short hash keeps the entry small.
+        $browser = substr(wp_hash('reader|' . $reader), 0, 12);
+        $seen = [];
+
+        foreach ((array) $entry['seen'] as $id => $list) {
+            $list = self::recent(\is_array($list) ? $list : [], $now);
+
+            if ($list !== []) {
+                $seen[$id] = $list;
+            }
+        }
+
+        $mine = $seen[$browser] ?? [];
+
+        if (isset($mine[$postId]) || \count($mine) >= self::MAX_SEEN) {
+            return false;
+        }
+
+        $mine[$postId] = $now;
+        $seen[$browser] = $mine;
+        $entry['seen'] = $seen;
+        $entry['used'] = (int) $entry['used'] + 1;
+        set_transient($key, $entry, DAY_IN_SECONDS);
 
         return true;
+    }
+
+    /**
+     * Whether a guest address with no entry may start one today.
+     *
+     * Only on a site with no object cache, where each address is two rows in
+     * wp_options until WordPress deletes expired transients. A script that
+     * changes its address on each request could otherwise fill the table.
+     * With an object cache, transients never reach wp_options, so there is no
+     * limit.
+     */
+    private static function admitNewAddress(int $now): bool
+    {
+        if (wp_using_ext_object_cache()) {
+            return true;
+        }
+
+        return self::withLock('guest-addresses', static function () use ($now) {
+            $tally = get_transient(self::GUEST_TALLY);
+
+            if (!\is_array($tally) || (int) ($tally['since'] ?? 0) <= $now - DAY_IN_SECONDS) {
+                $tally = ['since' => $now, 'count' => 0];
+            }
+
+            if ((int) $tally['count'] >= self::GUEST_ADDRESSES_MAX) {
+                return false;
+            }
+
+            $tally['count'] = (int) $tally['count'] + 1;
+            set_transient(self::GUEST_TALLY, $tally, max(1, (int) $tally['since'] + DAY_IN_SECONDS - $now));
+
+            return true;
+        });
+    }
+
+    /**
+     * The entries of a [postId => time] list from the last day.
+     *
+     * @param array<int|string, mixed> $list
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function recent(array $list, int $now): array
+    {
+        return array_filter($list, static fn ($at) => (int) $at > $now - DAY_IN_SECONDS);
     }
 
     private static function increment(int $postId): void

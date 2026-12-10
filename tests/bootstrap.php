@@ -2417,6 +2417,14 @@ if (!function_exists('wp_cache_delete')) {
     }
 }
 
+if (!function_exists('wp_using_ext_object_cache')) {
+    // No object cache unless a test says so: transients would reach wp_options.
+    function wp_using_ext_object_cache($using = null): bool
+    {
+        return (bool) ($GLOBALS['__wp_ext_object_cache'] ?? false);
+    }
+}
+
 if (!function_exists('wp_hash')) {
     // A keyed hash, like the real one: a test can tell it from a bare md5.
     function wp_hash($data, $scheme = 'auth'): string

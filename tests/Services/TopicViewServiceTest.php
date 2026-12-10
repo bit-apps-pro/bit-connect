@@ -51,7 +51,7 @@ final class TopicViewServiceTest extends TestCase
         $GLOBALS['__wp_options'] = [];
         $GLOBALS['__wp_caps'] = [];
         $GLOBALS['__wp_current_user_id'] = 0;
-        unset($_SERVER['REMOTE_ADDR'], $GLOBALS['__wpdb_lock']);
+        unset($_SERVER['REMOTE_ADDR'], $GLOBALS['__wpdb_lock'], $GLOBALS['__wp_ext_object_cache']);
     }
 
     // -----------------------------------------------------------------------
@@ -144,9 +144,57 @@ final class TopicViewServiceTest extends TestCase
 
         $keys = implode(' ', array_keys($GLOBALS['__wp_transients']));
 
-        $this->assertStringNotContainsString(md5('g203.0.113.9|'), $keys);
         $this->assertStringNotContainsString(md5('203.0.113.9'), $keys);
-        $this->assertStringContainsString(wp_hash('g203.0.113.9|'), $keys);
+        $this->assertStringContainsString(wp_hash('203.0.113.9'), $keys);
+    }
+
+    /**
+     * With no object cache, each transient is two wp_options rows. All the
+     * browsers behind one address share one transient.
+     */
+    public function testGuestsBehindOneAddressShareOneStoredEntry(): void
+    {
+        for ($i = 1; $i <= 3; ++$i) {
+            TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId($i));
+        }
+
+        $this->assertSame(3, TopicViewService::count(self::TOPIC));
+        $this->assertCount(1, $this->guestEntries());
+    }
+
+    /**
+     * A script that changes its address on each request cannot fill
+     * wp_options: past the day's limit, a new address is not counted.
+     */
+    public function testANewGuestAddressIsRefusedPastTheDailyLimit(): void
+    {
+        $GLOBALS['__wp_transients']['bit_connect_guest_tally'] = ['since' => time(), 'count' => 5000];
+
+        $this->assertFalse(TopicViewService::record($this->topic(), 0, self::BROWSER));
+        $this->assertSame([], $this->guestEntries());
+
+        // Members do not add guest entries, so they still count.
+        $this->assertTrue(TopicViewService::record($this->topic(), self::READER, self::BROWSER));
+    }
+
+    public function testAnAddressSeenBeforeStillCountsPastTheDailyLimit(): void
+    {
+        TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(1));
+        $GLOBALS['__wp_transients']['bit_connect_guest_tally'] = ['since' => time(), 'count' => 5000];
+
+        $this->assertTrue(TopicViewService::record($this->topic(), 0, self::BROWSER, self::readerId(2)));
+    }
+
+    /**
+     * With an object cache, transients never reach wp_options, so there is no
+     * limit on new addresses.
+     */
+    public function testAnObjectCacheLiftsTheNewAddressLimit(): void
+    {
+        $GLOBALS['__wp_ext_object_cache'] = true;
+        $GLOBALS['__wp_transients']['bit_connect_guest_tally'] = ['since' => time(), 'count' => 5000];
+
+        $this->assertTrue(TopicViewService::record($this->topic(), 0, self::BROWSER));
     }
 
     /**
@@ -233,6 +281,51 @@ final class TopicViewServiceTest extends TestCase
         );
         $this->assertFalse(TopicViewService::record($this->topic(), 0, ''));
         $this->assertSame(0, TopicViewService::count(self::TOPIC));
+    }
+
+    /**
+     * Crawlers and link previews as they name themselves.
+     */
+    public function testKnownCrawlersAndLinkPreviewsAreNotCounted(): void
+    {
+        $agents = [
+            'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+            'Mozilla/5.0 (Linux; Android 7.0;) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; PetalBot;+https://webmaster.petalsearch.com/site/petalbot)',
+            'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)',
+            'TelegramBot (like TwitterBot)',
+            'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+            'Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)',
+            'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0 Safari/537.36',
+        ];
+
+        foreach ($agents as $i => $agent) {
+            $this->assertFalse(
+                TopicViewService::record($this->topic(), 0, $agent, self::readerId($i)),
+                $agent
+            );
+        }
+
+        $this->assertSame(0, TopicViewService::count(self::TOPIC));
+    }
+
+    /**
+     * "bot" inside a phone model is a real reader.
+     */
+    public function testAPhoneWhoseModelContainsBotIsCounted(): void
+    {
+        $this->assertTrue(TopicViewService::record(
+            $this->topic(),
+            0,
+            'Mozilla/5.0 (Linux; Android 11; CUBOT X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+            self::readerId(1)
+        ));
+        $this->assertTrue(TopicViewService::record(
+            $this->topic(),
+            0,
+            'Mozilla/5.0 (Linux; Android 10; Cubot P40) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+            self::readerId(2)
+        ));
     }
 
     public function testAHiddenTopicIsNotCounted(): void
@@ -418,6 +511,20 @@ final class TopicViewServiceTest extends TestCase
                 return $this->vars[$key] ?? $default;
             }
         };
+    }
+
+    /**
+     * The stored guest entries, one for each address.
+     *
+     * @return array<string, mixed>
+     */
+    private function guestEntries(): array
+    {
+        return array_filter(
+            $GLOBALS['__wp_transients'],
+            static fn ($key) => str_starts_with((string) $key, 'bit_connect_guests_'),
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /** A browser ID in the shape record-view-api.ts makes. */

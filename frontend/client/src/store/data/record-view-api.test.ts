@@ -70,6 +70,40 @@ describe('recording a view', () => {
     expect(postRequest).toHaveBeenCalledTimes(2)
   })
 
+  // One storage entry for all topics, not one key for each, kept to a day.
+  it('keeps the viewed topics in one entry and drops those older than a day', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-01T10:00:00Z'))
+    recordViewApi(9)
+
+    vi.setSystemTime(new Date('2026-12-02T10:00:01Z'))
+    recordViewApi(10)
+
+    const viewed = JSON.parse(window.localStorage.getItem('bc_viewed') ?? '{}') as Record<string, number>
+    expect(Object.keys(viewed)).toEqual(['10'])
+    expect(Object.keys(window.localStorage).filter(key => key.startsWith('bc_viewed:'))).toEqual([])
+  })
+
+  it('removes the one-key-for-each-topic entries that earlier builds left', () => {
+    window.localStorage.setItem('bc_viewed:1', '1')
+    window.localStorage.setItem('bc_viewed:2', '2')
+    window.localStorage.setItem('other', 'kept')
+
+    recordViewApi(9)
+
+    expect(window.localStorage.getItem('bc_viewed:1')).toBeNull()
+    expect(window.localStorage.getItem('bc_viewed:2')).toBeNull()
+    expect(window.localStorage.getItem('other')).toBe('kept')
+  })
+
+  it('reads a broken entry as no topics viewed', () => {
+    window.localStorage.setItem('bc_viewed', 'not json')
+
+    recordViewApi(9)
+
+    expect(postRequest).toHaveBeenCalledTimes(1)
+  })
+
   it('sends nothing without a topic id', () => {
     recordViewApi(0)
 
