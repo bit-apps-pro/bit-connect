@@ -55,8 +55,11 @@ class UserInsightsService
                 'topics'         => $this->countTopics($userId, $since),
                 'votes_received' => $this->countVotesReceived($userId, $since),
                 'comments'       => $this->countComments($userId, $since),
-                // Null when this reader does not see view counts.
-                'views' => TopicViewService::isVisibleForAuthor($userId) ? $this->countViews($userId, $since) : null,
+                // All time only, and null when this reader does not see view
+                // counts. See countViews().
+                'views' => $period === 'all' && TopicViewService::isVisibleForAuthor($userId)
+                    ? $this->countViews($userId)
+                    : null,
             ],
             'top_topics' => $this->topTopics($userId, $since),
             'breakdown'  => $this->breakdown($userId, $since),
@@ -150,13 +153,14 @@ class UserInsightsService
     }
 
     /**
-     * Views on the member's published topics posted in the period.
+     * All views on the member's published topics.
      *
-     * Dated by the topic, not the view: a view total is one number for each
-     * topic, with no record of when each view came. For "all time" it is every
-     * view the member's topics have.
+     * For "all time" only. A view total is one number for each topic, with no
+     * record of when each view came, so it cannot say how many views came in
+     * the last 30 days. Filtered by the topic's date instead, it would show 0
+     * for a member whose older posts people read this week.
      */
-    private function countViews(int $userId, string $since): int
+    private function countViews(int $userId): int
     {
         $wpdbPosts = Connection::prop('posts');
         $wpdbPostmeta = Connection::prop('postmeta');
@@ -165,12 +169,11 @@ class UserInsightsService
             Connection::prepare(
                 "SELECT COALESCE(SUM(CAST(pm.meta_value AS UNSIGNED)), 0) FROM {$wpdbPosts} p
                  INNER JOIN {$wpdbPostmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s
-                 WHERE p.post_author = %d AND p.post_type = %s AND p.post_status = 'publish'
-                   AND p.post_date_gmt >= %s" . self::heldBack('p.ID'),
+                 WHERE p.post_author = %d AND p.post_type = %s AND p.post_status = 'publish'"
+                 . self::heldBack('p.ID'),
                 TopicViewService::META_VIEW_COUNT,
                 $userId,
-                PostTypes::BIT_CONNECT->value,
-                $since
+                PostTypes::BIT_CONNECT->value
             )
         );
     }

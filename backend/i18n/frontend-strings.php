@@ -2314,6 +2314,6 @@ return [
 
     'Most viewed' => __('Most viewed', 'bit-connect'),
 
-    'Views on the posts that this member published in this period.' => __('Views on the posts that this member published in this period.', 'bit-connect')
+    'All views on the posts that this member published.' => __('All views on the posts that this member published.', 'bit-connect')
 ];
 /* THIS IS THE END OF THE GENERATED FILE */
