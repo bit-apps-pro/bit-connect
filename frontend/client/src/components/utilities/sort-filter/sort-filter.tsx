@@ -5,6 +5,7 @@ import { Select } from 'antd'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { useAdminSettingsStore } from '@/store/admin-settings.zustand'
 import { useAuthStore } from '@/store/auth.zustand'
 
 import useAddedViews from './use-added-views'
@@ -31,6 +32,7 @@ export default function SortFilter({
   const { isLoggedIn } = useAuthStore()
   const hasPrivateTopics = useHasPrivateTopics()
   const views = useAddedViews()
+  const { viewCounts } = useAdminSettingsStore(state => state.settings)
 
   const currentValue = (() => {
     // Only a list this control offers: a stale `?view=` must not show as a raw value.
@@ -57,8 +59,8 @@ export default function SortFilter({
         prev.set('visibility', 'private')
       } else if (value === 'my_topics') {
         prev.set(urlParam('my_topics'), 'true')
-      } else if (value === 'oldest') {
-        prev.set('sort', 'oldest')
+      } else if (value === 'oldest' || value === 'views') {
+        prev.set('sort', value)
       }
 
       return prev
@@ -69,6 +71,12 @@ export default function SortFilter({
     () => [
       { label: __('Newest'), value: 'newest' },
       { label: __('Oldest'), value: 'oldest' },
+      // Only where everyone sees view counts: with the counts hidden, the
+      // order would still show which posts have the most views, and the
+      // server ignores it (TopicViewService::mayOrderByViews).
+      ...(viewCounts === 'everyone' || currentValue === 'views'
+        ? [{ label: __('Most viewed'), value: 'views' }]
+        : []),
       // The Private filter is dropped with the feature: without it the option
       // is a filter that can only ever come back empty, since this plugin has
       // no code that makes a topic private. It stays while the visitor is
@@ -81,7 +89,7 @@ export default function SortFilter({
       ...(isLoggedIn ? [{ label: __('My Posts'), value: 'my_topics' }] : []),
       ...views.map(view => ({ label: view.label, value: VIEW_PREFIX + view.value }))
     ],
-    [isLoggedIn, hasPrivateTopics, currentValue, views]
+    [isLoggedIn, hasPrivateTopics, currentValue, views, viewCounts]
   )
 
   return (

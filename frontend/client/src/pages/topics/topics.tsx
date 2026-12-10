@@ -214,6 +214,8 @@ export default function Topics({ archiveFilter, showArchiveHeader = true }: Topi
       activeChips.push({ key: 'sort', label: __('My Posts'), onRemove: clearSort })
     } else if (visibility === 'private') {
       activeChips.push({ key: 'sort', label: __('Private'), onRemove: clearSort })
+    } else if (sortBy === 'views') {
+      activeChips.push({ key: 'sort', label: __('Most viewed'), onRemove: clearSort })
     } else if (sortBy !== 'newest') {
       activeChips.push({ key: 'sort', label: __('Oldest'), onRemove: clearSort })
     }

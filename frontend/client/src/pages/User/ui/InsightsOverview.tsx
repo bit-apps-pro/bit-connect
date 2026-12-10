@@ -1,6 +1,6 @@
 import { __, sprintf } from '@common/helpers/i18nWrap'
 import { Empty, Skeleton } from 'antd'
-import { LuMessageCircle, LuPencilLine, LuThumbsUp } from 'react-icons/lu'
+import { LuEye, LuMessageCircle, LuPencilLine, LuThumbsUp } from 'react-icons/lu'
 import { Link } from 'react-router'
 
 import { routePath } from '@/utils/route-path'
@@ -18,18 +18,21 @@ const numberFormat = new Intl.NumberFormat()
 const CARD = 'bc-rounded-lg bc-border bc-border-solid bc-border-line bc-bg-surface'
 
 function StatTile({
+  hint,
   icon,
   isLoading,
   label,
   value
 }: {
+  /** What the figure counts, on hover, where the label alone does not say. */
+  hint?: string
   icon: React.ReactNode
   isLoading: boolean
   label: string
   value: number | undefined
 }) {
   return (
-    <div className={`${CARD} bc-flex bc-flex-col bc-gap-5 bc-p-5`}>
+    <div className={`${CARD} bc-flex bc-flex-col bc-gap-5 bc-p-5`} title={hint}>
       <div className="bc-flex bc-items-center bc-gap-2.5">
         <span
           aria-hidden="true"
@@ -102,13 +105,17 @@ export default function InsightsOverview({
     colorOf.get(term.term_id) ?? term.color ?? FALLBACK_COLORS[0]
 
   const topicTotal = totals?.topics ?? 0
+  // A number only where the forum shows this reader view counts.
+  const showViews = typeof totals?.views === 'number'
 
   return (
     <div
       aria-busy={isFetching}
       className={`bc-flex bc-flex-col bc-gap-4 bc-transition-opacity ${isFetching && !isLoading ? 'bc-opacity-60' : ''}`}
     >
-      <div className="bc-grid bc-grid-cols-1 bc-gap-3 sm:bc-grid-cols-3">
+      <div
+        className={`bc-grid bc-grid-cols-1 bc-gap-3 ${showViews ? 'sm:bc-grid-cols-2 xl:bc-grid-cols-4' : 'sm:bc-grid-cols-3'}`}
+      >
         <StatTile
           icon={<LuPencilLine size={16} />}
           isLoading={isLoading}
@@ -127,6 +134,15 @@ export default function InsightsOverview({
           label={__('Comments')}
           value={totals?.comments}
         />
+        {showViews && (
+          <StatTile
+            hint={__('Views on the posts that this member published in this period.')}
+            icon={<LuEye size={16} />}
+            isLoading={isLoading}
+            label={__('Views')}
+            value={totals?.views ?? undefined}
+          />
+        )}
       </div>
 
       <div className="bc-grid bc-grid-cols-1 bc-items-start bc-gap-4 xl:bc-grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">

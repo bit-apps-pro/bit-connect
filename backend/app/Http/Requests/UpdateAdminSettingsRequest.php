@@ -14,6 +14,7 @@ use BitApps\BitConnect\Enum\TopicFieldMode;
 use BitApps\BitConnect\Http\Rules\InRule;
 use BitApps\BitConnect\Services\AuthService;
 use BitApps\BitConnect\Services\TopicFormFields;
+use BitApps\BitConnect\Services\TopicViewService;
 
 /**
  * Request input properties.
@@ -21,6 +22,7 @@ use BitApps\BitConnect\Services\TopicFormFields;
  * @property array $topicAccess
  * @property array $cleanup
  * @property array $topicFormFields
+ * @property null|string $viewCounts
  */
 final class UpdateAdminSettingsRequest extends Request
 {
@@ -46,6 +48,9 @@ final class UpdateAdminSettingsRequest extends Request
             'topicFormFields' => ['required', 'array'],
             // One mode per field — see TopicFieldMode.
             'topicFormFields.topicType' => ['required', 'string', new InRule(TopicFieldMode::values())],
+            // Who sees view counts. Optional, so a save from an older screen
+            // keeps the stored choice — see toSettingsData().
+            'viewCounts' => ['nullable', 'string', new InRule(TopicViewService::visibilityValues())],
         ];
     }
 
@@ -84,6 +89,11 @@ final class UpdateAdminSettingsRequest extends Request
             // group from those two keys alone, dropping the booleans an earlier
             // build stored in their place.
             'topicFormFields' => TopicFormFields::normalize($this->topicFormFields),
+            // Validated above. Absent, the stored choice stays: this method
+            // writes the whole option, so a key left out would be erased.
+            TopicViewService::SETTING_KEY => \is_string($this->viewCounts ?? null) && $this->viewCounts !== ''
+                ? $this->viewCounts
+                : TopicViewService::visibility(),
             // No moderation group. This plugin never acts on a report by
             // itself, so it has no threshold to store.
         ];

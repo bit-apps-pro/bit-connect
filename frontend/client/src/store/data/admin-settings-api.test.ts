@@ -26,14 +26,25 @@ describe('reading the portal settings', () => {
     vi.mocked(getRequest).mockResolvedValue({
       data: {
         topicAccess: { comment: true, upvote: true },
-        topicFormFields: { topicType: 'optional' } as const
+        topicFormFields: { topicType: 'optional' } as const,
+        viewCounts: 'staff'
       }
     } as never)
 
     await expect(fetchAdminSettingsApi()).resolves.toEqual({
       topicAccess: { comment: true, upvote: true },
-      topicFormFields: { topicType: 'optional' } as const
+      topicFormFields: { topicType: 'optional' } as const,
+      viewCounts: 'staff'
     })
+  })
+
+  // A server from before view counts has none to sort by.
+  it('reads a missing or unknown view-count choice as nobody', async () => {
+    vi.mocked(getRequest).mockResolvedValue({ data: { viewCounts: 'friends' } } as never)
+
+    const settings = await fetchAdminSettingsApi()
+
+    expect(settings.viewCounts).toBe('nobody')
   })
 
   it('fills in the fields the server left out', async () => {
@@ -46,7 +57,8 @@ describe('reading the portal settings', () => {
         comment: true,
         upvote: defaultSettings.topicAccess.upvote
       },
-      topicFormFields: defaultSettings.topicFormFields
+      topicFormFields: defaultSettings.topicFormFields,
+      viewCounts: defaultSettings.viewCounts
     })
   })
 
@@ -93,7 +105,8 @@ describe('writing the portal settings', () => {
   it('sends the settings and reads back what was stored', async () => {
     const settings = {
       topicAccess: { comment: true, upvote: true },
-      topicFormFields: { topicType: 'hidden' } as const
+      topicFormFields: { topicType: 'hidden' } as const,
+      viewCounts: 'everyone' as const
     }
 
     vi.mocked(postRequest).mockResolvedValue({ data: settings } as never)

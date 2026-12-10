@@ -153,6 +153,51 @@ final class AuthRateLimiter
         );
     }
 
+    /**
+     * The caller's address.
+     *
+     * REMOTE_ADDR only. WPKit's IpTool::ip() prefers X-Forwarded-For and the
+     * other forwarding headers, which is right for logging and wrong here: a
+     * caller sets those themselves, so a limiter keyed on them is bypassed by
+     * varying a header. REMOTE_ADDR is the one value the client cannot choose.
+     *
+     * Sites genuinely behind a proxy — where REMOTE_ADDR is the load balancer
+     * and every visitor shares it — can name a header through the filter below.
+     * It is off by default because trusting a forwarded header on a site that
+     * is *not* behind a proxy turns this limiter off entirely.
+     *
+     * Public so the view counter keys a guest on the same address; see
+     * TopicViewService.
+     */
+    public static function address(): string
+    {
+        $remote = isset($_SERVER['REMOTE_ADDR'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+
+        /**
+         * Filter the server variable the limiter reads the client address from.
+         *
+         * Return something like 'HTTP_X_FORWARDED_FOR' only when a proxy you
+         * control is guaranteed to overwrite it on every request.
+         *
+         * @param string $key server variable name, or '' for REMOTE_ADDR
+         */
+        $header = (string) Hooks::applyFilter('bit_connect_auth_rate_limit_ip_header', '');
+
+        if ($header !== '' && isset($_SERVER[$header])) {
+            $forwarded = sanitize_text_field(wp_unslash($_SERVER[$header]));
+            // A forwarding header is a list; the client's own address is first.
+            $first = trim(explode(',', $forwarded)[0]);
+
+            if (filter_var($first, FILTER_VALIDATE_IP) !== false) {
+                return $first;
+            }
+        }
+
+        return filter_var($remote, FILTER_VALIDATE_IP) === false ? '' : $remote;
+    }
+
     // -------------------------------------------------------------------------
     // Internals
     // -------------------------------------------------------------------------
@@ -223,47 +268,5 @@ final class AuthRateLimiter
     private static function key(string $action, string $bucket, string $value): string
     {
         return self::KEY_PREFIX . $action . '_' . $bucket . '_' . md5(strtolower($value));
-    }
-
-    /**
-     * The caller's address.
-     *
-     * REMOTE_ADDR only. WPKit's IpTool::ip() prefers X-Forwarded-For and the
-     * other forwarding headers, which is right for logging and wrong here: a
-     * caller sets those themselves, so a limiter keyed on them is bypassed by
-     * varying a header. REMOTE_ADDR is the one value the client cannot choose.
-     *
-     * Sites genuinely behind a proxy — where REMOTE_ADDR is the load balancer
-     * and every visitor shares it — can name a header through the filter below.
-     * It is off by default because trusting a forwarded header on a site that
-     * is *not* behind a proxy turns this limiter off entirely.
-     */
-    private static function address(): string
-    {
-        $remote = isset($_SERVER['REMOTE_ADDR'])
-            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
-            : '';
-
-        /**
-         * Filter the server variable the limiter reads the client address from.
-         *
-         * Return something like 'HTTP_X_FORWARDED_FOR' only when a proxy you
-         * control is guaranteed to overwrite it on every request.
-         *
-         * @param string $key server variable name, or '' for REMOTE_ADDR
-         */
-        $header = (string) Hooks::applyFilter('bit_connect_auth_rate_limit_ip_header', '');
-
-        if ($header !== '' && isset($_SERVER[$header])) {
-            $forwarded = sanitize_text_field(wp_unslash($_SERVER[$header]));
-            // A forwarding header is a list; the client's own address is first.
-            $first = trim(explode(',', $forwarded)[0]);
-
-            if (filter_var($first, FILTER_VALIDATE_IP) !== false) {
-                return $first;
-            }
-        }
-
-        return filter_var($remote, FILTER_VALIDATE_IP) === false ? '' : $remote;
     }
 }

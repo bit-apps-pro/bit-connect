@@ -2409,6 +2409,14 @@ require_once __DIR__ . '/doubles/services-functions.php';
 
 require_once __DIR__ . '/doubles/wpdb.php';
 
+if (!function_exists('wp_cache_delete')) {
+    // No object cache here: the stores the stubs read are the only copy.
+    function wp_cache_delete($key, $group = ''): bool
+    {
+        return true;
+    }
+}
+
 require_once __DIR__ . '/doubles/extension-points.php';
 
 if (!class_exists('WP_REST_Request')) {

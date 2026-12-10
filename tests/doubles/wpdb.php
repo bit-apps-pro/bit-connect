@@ -95,6 +95,20 @@ class WpdbDouble
             return false;
         }
 
+        // TopicViewService's view count, added to in SQL. Applied to the post
+        // meta store, so the next get_post_meta() reads the new total.
+        if (preg_match("/SET meta_value = meta_value \\+ 1 WHERE post_id = (\\d+) AND meta_key = '([^']+)'/", (string) $query, $meta)) {
+            $postId = (int) $meta[1];
+
+            if (!isset($GLOBALS['__wp_post_meta'][$postId][$meta[2]])) {
+                return 0;
+            }
+
+            $GLOBALS['__wp_post_meta'][$postId][$meta[2]] = (int) $GLOBALS['__wp_post_meta'][$postId][$meta[2]] + 1;
+
+            return 1;
+        }
+
         if (!preg_match('/SET event_count = event_count \+ 1.*WHERE id = (\d+)/s', (string) $query, $matches)) {
             return 0;
         }

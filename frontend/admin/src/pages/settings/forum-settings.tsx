@@ -9,12 +9,14 @@ import PostingLimitsSection from './internal/posting-limits-section'
 import SettingsSection from './internal/settings-section'
 import TopicAccessExtras from './internal/topic-access-extras'
 import TopicFormSection from './internal/topic-form-section'
+import ViewCountSection from './internal/view-count-section'
 import {
   type CleanupSettings,
   type SettingsFormData,
   type TopicAccessSettings,
   type TopicFieldMode,
-  type TopicFormFieldsSettings
+  type TopicFormFieldsSettings,
+  type ViewCountVisibility
 } from './shared/types'
 
 interface ForumSettingsProps {
@@ -55,7 +57,8 @@ export default function ForumSettings({ section }: ForumSettingsProps) {
         const updated: SettingsFormData = {
           cleanup: { ...prev.cleanup },
           topicAccess: { ...prev.topicAccess },
-          topicFormFields: { ...prev.topicFormFields }
+          topicFormFields: { ...prev.topicFormFields },
+          viewCounts: prev.viewCounts
         }
         if (section === 'topicAccess') {
           updated.topicAccess[key as keyof TopicAccessSettings] = value
@@ -70,6 +73,10 @@ export default function ForumSettings({ section }: ForumSettingsProps) {
 
   const handleFieldModeChange = useCallback((field: keyof TopicFormFieldsSettings, mode: TopicFieldMode) => {
     setForm(prev => prev && { ...prev, topicFormFields: { ...prev.topicFormFields, [field]: mode } })
+  }, [])
+
+  const handleViewCountsChange = useCallback((viewCounts: ViewCountVisibility) => {
+    setForm(prev => prev && { ...prev, viewCounts })
   }, [])
 
   const topicAccessSettings = useMemo(() => {
@@ -141,6 +148,7 @@ export default function ForumSettings({ section }: ForumSettingsProps) {
         {form && (
           <TopicFormSection disabled={!form} onChange={handleFieldModeChange} value={form.topicFormFields} />
         )}
+        {form && <ViewCountSection onChange={handleViewCountsChange} value={form.viewCounts} />}
       </>
     )
   }

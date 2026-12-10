@@ -31,6 +31,7 @@ use BitApps\BitConnect\Services\ReportService;
 use BitApps\BitConnect\Services\StageHistoryService;
 use BitApps\BitConnect\Services\TagApprovalService;
 use BitApps\BitConnect\Services\TopicService;
+use BitApps\BitConnect\Services\TopicViewService;
 use BitApps\BitConnect\Services\UploadClaims;
 use BitApps\BitConnect\Services\UserStatsService;
 use BitApps\BitConnect\SSR\Seo\PortalSitemap;
@@ -142,6 +143,9 @@ class HookProvider
 
         // Topic lists ordered by votes — see TopicService::voteOrderClauses().
         Hooks::addFilter('posts_clauses', [TopicService::class, 'voteOrderClauses'], 10, 2);
+
+        // Topic lists ordered by views — see TopicViewService::viewOrderClauses().
+        Hooks::addFilter('posts_clauses', [TopicViewService::class, 'viewOrderClauses'], 10, 2);
 
         // Instant notification email. Registered globally rather than on the API
         // request alone: a notification can be raised from wp-admin or WP-CLI,
