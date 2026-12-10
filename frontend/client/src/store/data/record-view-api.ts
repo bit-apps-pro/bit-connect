@@ -58,7 +58,8 @@ function seenRecently(postId: number): boolean {
 function markSeen(postId: number) {
   try {
     const now = Date.now()
-    const entries = Object.entries({ ...readViewed(now), [postId]: now })
+    const viewed: ViewedMap = { ...readViewed(now), [postId]: now }
+    const entries = Object.entries(viewed)
       .sort(([, a], [, b]) => b - a)
       .slice(0, MAX_ENTRIES)
 
