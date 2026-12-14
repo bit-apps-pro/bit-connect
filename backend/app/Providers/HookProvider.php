@@ -156,7 +156,7 @@ class HookProvider
         Hooks::addFilter('query_vars', [$this, 'registerQueryVars']);
         Hooks::addFilter('safe_style_css', [$this, 'allowStyleProperties']);
 
-        // Hide WordPress admin bar on frontend (not in admin area)
+        // Hide the WordPress toolbar on the portal, and only there
         Hooks::addFilter('show_admin_bar', [$this, 'hideAdminBar']);
 
         // Register the portal page template so the REST API accepts it
@@ -211,8 +211,10 @@ class HookProvider
     }
 
     /**
-     * Hide WordPress admin bar on frontend.
-     * Keeps admin bar visible in WordPress admin area.
+     * Hide the WordPress toolbar on the portal.
+     *
+     * Every other page of the site keeps the answer it came with, which is the
+     * member's own "Show Toolbar when viewing site" choice.
      *
      * @param bool $show Whether to show the admin bar
      *
@@ -220,8 +222,7 @@ class HookProvider
      */
     public function hideAdminBar($show)
     {
-        // Only hide on frontend, keep it in admin area
-        if (is_admin()) {
+        if (is_admin() || !PortalLocation::isPortalRequest()) {
             return $show;
         }
 
