@@ -223,6 +223,7 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 = 1.2.3 =
 * Fixed: the plugin loads translations from its languages folder and from the custom folder of Loco Translate. Before, these translations did not show.
 * Fixed: the admin screens use the language in the profile of the user. Before, they used the language of the site.
+* Fixed: the WordPress toolbar shows again on the pages of the site. Before, the plugin hid it on all pages. Now it hides the toolbar only on the forum.
 
 = 1.2.2 (December 9, 2026) =
 * Fixed: on WordPress 7.2, the admin screens of the plugin show again. Before, they were blank. The portal was not affected.
