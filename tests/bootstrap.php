@@ -251,9 +251,10 @@ if (!class_exists('WP_Query')) {
 // ---------------------------------------------------------------------------
 
 if (!function_exists('__')) {
+    // Seed $GLOBALS['__wp_translations'][$domain][$text] to translate a string.
     function __($text, $domain = 'default')
     {
-        return $text;
+        return $GLOBALS['__wp_translations'][$domain][$text] ?? $text;
     }
 }
 
