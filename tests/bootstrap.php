@@ -453,6 +453,14 @@ if (!function_exists('rest_get_url_prefix')) {
     }
 }
 
+if (!function_exists('get_queried_object')) {
+    // Seed $GLOBALS['__wp_queried_object'] with the post or term the request is for.
+    function get_queried_object()
+    {
+        return $GLOBALS['__wp_queried_object'] ?? null;
+    }
+}
+
 if (!function_exists('is_admin')) {
     function is_admin(): bool
     {
