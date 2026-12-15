@@ -4,7 +4,7 @@ Tags: community, forum, discussion, feedback, roadmap
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -224,8 +224,8 @@ The plugin counts one view for each person who opens a post, one time each day. 
 
 == Changelog ==
 
-= 1.2.3 =
-* New: the plugin counts post views. Each post, each post list and each member profile shows the number of views.
+= 1.2.3 (December 15, 2026) =
+* New: the plugin counts post views. Each post and each post list shows the number of views. A member profile shows the total views on the posts of that member.
 * New: the "Most viewed" sort shows the posts with the most views first.
 * New: in Settings > Posts, you can show view counts to everyone, to the author and moderators only, or to nobody.
 * Fixed: translations from the custom folder of Loco Translate show in the admin screens and in the portal. Before, some of these translations did not show.
