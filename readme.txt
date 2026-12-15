@@ -226,6 +226,7 @@ The plugin counts one view for each person who opens a post, one time each day. 
 
 = 1.2.3 (December 15, 2026) =
 * New: the plugin counts post views. Each post and each post list shows the number of views. A member profile shows the total views on the posts of that member.
+* The plugin counts views from this update. Older posts show 0 views at first.
 * New: the "Most viewed" sort shows the posts with the most views first.
 * New: in Settings > Posts, you can show view counts to everyone, to the author and moderators only, or to nobody.
 * Fixed: translations from the custom folder of Loco Translate show in the admin screens and in the portal. Before, some of these translations did not show.
