@@ -225,6 +225,9 @@ The plugin counts one view for each person who opens a post, one time each day. 
 == Changelog ==
 
 = 1.2.3 =
+* New: the plugin counts post views. Each post, each post list and each member profile shows the number of views.
+* New: the "Most viewed" sort shows the posts with the most views first.
+* New: in Settings > Posts, you can show view counts to everyone, to the author and moderators only, or to nobody.
 * Fixed: the plugin loads translations from its languages folder and from the custom folder of Loco Translate. Before, these translations did not show.
 * Fixed: the admin screens use the language in the profile of the user. Before, they used the language of the site.
 * Fixed: the Bit Connect links in the WordPress menu show in your language. Before, they were always in English.
