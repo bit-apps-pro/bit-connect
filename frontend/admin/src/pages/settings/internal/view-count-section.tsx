@@ -1,5 +1,5 @@
 import { __ } from '@common/helpers/i18nWrap'
-import { Segmented, Typography } from 'antd'
+import { Select, Typography } from 'antd'
 import { useMemo } from 'react'
 
 import { type ViewCountVisibility } from '../shared/types'
@@ -44,14 +44,19 @@ export default function ViewCountSection({ disabled = false, onChange, value }: 
       title={__('View counts')}
     >
       <div className="bc-rounded-md bc-border bc-border-solid bc-border-line bc-px-4 bc-py-3.5">
-        <div className="bc-flex bc-flex-wrap bc-items-center bc-justify-between bc-gap-x-4 bc-gap-y-2">
-          <Text className="bc-text-sm bc-font-medium bc-text-ink">{__('Show view counts to')}</Text>
-          <Segmented
+        {/* A select, not a segmented control as in the topic-form rows: the
+            three labels are too long to sit beside this one at common widths,
+            and a wrapped control broke the row's label-left, control-right
+            line. */}
+        <div className="bc-flex bc-items-center bc-justify-between bc-gap-4">
+          <Text className="bc-min-w-0 bc-text-sm bc-font-medium bc-text-ink">{__('Show view counts to')}</Text>
+          <Select
             aria-label={__('Show view counts to')}
+            className="bc-w-52 bc-shrink-0"
             disabled={disabled}
-            onChange={next => onChange(next as ViewCountVisibility)}
+            onChange={next => onChange(next)}
             options={options}
-            size="small"
+            popupMatchSelectWidth={false}
             value={value}
           />
         </div>
