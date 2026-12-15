@@ -40,7 +40,10 @@ final class FrontendTranslations
     {
         $catalogue = Config::get('ROOT_DIR') . '/backend/i18n/frontend-strings.php';
 
-        if (get_locale() === 'en_US' || !file_exists($catalogue)) {
+        // determine_locale(), not get_locale(): in the admin, WordPress uses the
+        // language in the user's profile. On a site in English, an admin with a
+        // Polish profile got no map, and the admin app stayed in English.
+        if (determine_locale() === 'en_US' || !file_exists($catalogue)) {
             return $vars;
         }
 

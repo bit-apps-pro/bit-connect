@@ -251,9 +251,10 @@ if (!class_exists('WP_Query')) {
 // ---------------------------------------------------------------------------
 
 if (!function_exists('__')) {
+    // Seed $GLOBALS['__wp_translations'][$domain][$text] to translate a string.
     function __($text, $domain = 'default')
     {
-        return $text;
+        return $GLOBALS['__wp_translations'][$domain][$text] ?? $text;
     }
 }
 
@@ -450,6 +451,14 @@ if (!function_exists('rest_get_url_prefix')) {
     function rest_get_url_prefix()
     {
         return 'wp-json';
+    }
+}
+
+if (!function_exists('get_queried_object')) {
+    // Seed $GLOBALS['__wp_queried_object'] with the post or term the request is for.
+    function get_queried_object()
+    {
+        return $GLOBALS['__wp_queried_object'] ?? null;
     }
 }
 

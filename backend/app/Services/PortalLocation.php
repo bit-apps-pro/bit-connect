@@ -192,6 +192,34 @@ final class PortalLocation
     }
 
     /**
+     * Whether this request shows the portal: the portal page itself, or another
+     * page that embeds the app.
+     *
+     * Topics, profiles and archives count too. Both placements answer them with
+     * the portal page as the queried object — StaticRouter through its rewrites,
+     * RootRouter by replacing the main query on `wp`.
+     *
+     * False until `wp` has run, because nothing is queried before it.
+     */
+    public static function isPortalRequest(): bool
+    {
+        if (!did_action('wp')) {
+            return false;
+        }
+
+        $queried = get_queried_object();
+
+        if (!$queried instanceof WP_Post) {
+            return false;
+        }
+
+        $portal = self::page();
+
+        return ($portal instanceof WP_Post && $portal->ID === $queried->ID)
+            || self::embedsPortal((string) $queried->post_content);
+    }
+
+    /**
      * The published top-level page with this slug, or null.
      *
      * Top-level only: a page's slug is unique among its siblings, not across

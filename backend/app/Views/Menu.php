@@ -79,7 +79,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Dashboard',
+            'name'       => __('Dashboard', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/',
         ];
@@ -90,7 +90,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Stages',
+            'name'       => __('Stages', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/stages',
         ];
@@ -101,7 +101,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Topics',
+            'name'       => __('Topics', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/topics',
         ];
@@ -112,7 +112,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Tags',
+            'name'       => __('Tags', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/tags',
         ];
@@ -123,7 +123,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Statuses',
+            'name'       => __('Statuses', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/status',
         ];
@@ -139,7 +139,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Posts',
+            'name'       => __('Posts', 'bit-connect'),
             'capability' => Capabilities::MODERATE->value,
             'slug'       => Config::SLUG . '#/posts',
         ];
@@ -156,7 +156,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Activity',
+            'name'       => __('Activity', 'bit-connect'),
             'capability' => Capabilities::MODERATE->value,
             'slug'       => Config::SLUG . '#/activity',
         ];
@@ -178,7 +178,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Reports' . self::pendingBubble($pending),
+            'name'       => __('Reports', 'bit-connect') . self::pendingBubble($pending),
             'capability' => Capabilities::MODERATE->value,
             'slug'       => Config::SLUG . '#/reports',
         ];
@@ -207,7 +207,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Members',
+            'name'       => __('Members', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/manager',
         ];
@@ -222,7 +222,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Settings',
+            'name'       => __('Settings', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/settings',
         ];
@@ -241,7 +241,7 @@ final class Menu
         return [
             'parent'     => Config::SLUG,
             'type'       => 'submenu',
-            'name'       => 'Support',
+            'name'       => __('Support', 'bit-connect'),
             'capability' => Capabilities::MANAGE->value,
             'slug'       => Config::SLUG . '#/support',
         ];
