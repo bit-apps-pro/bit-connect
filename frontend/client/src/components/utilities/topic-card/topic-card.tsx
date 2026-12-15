@@ -181,7 +181,7 @@ export default function TopicCard({
           <TopicCardSummary topic={topic} />
         </Link>
 
-        {/* One meta row — author, date, comments, type, then tags. On a phone
+        {/* One meta row — author, date, comments, views, type, then tags. On a phone
             it never wraps: the author's name gives way with an ellipsis, so
             the date and count keep their line. Below 360px, where even a
             shortened name would not fit beside them, and from sm, it wraps.
@@ -263,8 +263,11 @@ export default function TopicCard({
           )}
 
           {/* Beside the comments, the same size: both say how much attention
-              the topic had. Absent when the forum does not show views. */}
-          <ViewCount className="bc-text-xs sm:bc-text-sm" views={topic.views} />
+              the topic had. Absent when the forum does not show views. From
+              sm only: on a phone this line does not wrap, and the count was
+              the first item a chip or a long name pushed out of the card. The
+              topic page shows the count on a phone. */}
+          <ViewCount className="bc-hidden bc-text-xs sm:bc-flex sm:bc-text-sm" views={topic.views} />
 
           {/* Where the topic was posted, as plain meta beside who and when. */}
           {TopicCardTerms && <TopicCardTerms topic={topic} />}
