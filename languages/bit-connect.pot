@@ -5943,6 +5943,54 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
+#: backend/i18n/frontend-strings.php:2295
+msgid "View"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2297
+msgid "Views"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2299
+msgid "View counts"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2301
+msgid "Show view counts to"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2303
+msgid "Author and moderators"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2305
+msgid "Nobody"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2307
+msgid "All readers see the view count on each post."
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2309
+msgid "Only the author of a post and the moderators see its view count."
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2311
+msgid "Nobody sees the view counts. The forum continues to count views."
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2313
+msgid "A view is one person who opens a post. The forum counts each person one time each day."
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2315
+msgid "Most viewed"
+msgstr ""
+
+#: backend/i18n/frontend-strings.php:2317
+msgid "All views on the posts that this member published."
+msgstr ""
+
 #: backend/blocks/portal/block.json
 msgctxt "block title"
 msgid "Bit Connect"
