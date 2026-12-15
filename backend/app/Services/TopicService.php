@@ -181,6 +181,13 @@ class TopicService
             $args[self::VOTE_ORDER_VAR] = true;
         }
 
+        // Most views first, only where everyone sees the counts — see
+        // TopicViewService::mayOrderByViews(). Otherwise the list stays newest.
+        if (($filters['orderby'] ?? '') === TopicViewService::ORDER_VIEWS && TopicViewService::mayOrderByViews()) {
+            $args['orderby'] = 'date';
+            $args[TopicViewService::VIEW_ORDER_VAR] = true;
+        }
+
         if (!empty($filters['view'])) {
             $args = ExtensionPoints::topicListQuery($args, (string) $filters['view']);
         }
@@ -1039,6 +1046,9 @@ class TopicService
             'hidden'         => $post->post_status === ContentVisibilityService::HIDDEN_STATUS,
             'comments_count' => get_comments_number($post->ID),
             'vote'           => self::getPostVoteStatus($post->ID),
+            // Null when this reader does not see view counts (the setting).
+            // Post meta, which the list query primes, so no query per card.
+            'views' => TopicViewService::forPayload($post),
             // When it entered its stage, GMT; '' if that predates the record.
             'stage_changed_at' => StageHistoryService::changedAt((int) $post->ID),
             'terms'            => $this->getTopicTerms($post->ID),

@@ -15,6 +15,7 @@ use BitApps\BitConnect\Enum\Capabilities;
 use BitApps\BitConnect\Http\Requests\GetAdminSettingsRequest;
 use BitApps\BitConnect\Http\Requests\UpdateAdminSettingsRequest;
 use BitApps\BitConnect\Services\TopicFormFields;
+use BitApps\BitConnect\Services\TopicViewService;
 
 final class AdminSettingsController
 {
@@ -49,6 +50,10 @@ final class AdminSettingsController
             // earlier build, which stored one require-and-show boolean per
             // field, reports the same form it has been drawing.
             'topicFormFields' => TopicFormFields::normalize($settings['topicFormFields'] ?? []),
+            // Who sees view counts. Each topic already arrives with `views`
+            // null for a reader who does not; the portal reads this only to
+            // offer the "Most viewed" order, which needs "everyone".
+            'viewCounts' => TopicViewService::visibility(),
         ];
 
         // The portal reads this endpoint too — it builds the topic form and
@@ -60,6 +65,7 @@ final class AdminSettingsController
                 [
                     'topicAccess'     => $response['topicAccess'],
                     'topicFormFields' => $response['topicFormFields'],
+                    'viewCounts'      => $response['viewCounts'],
                 ]
             );
         }
@@ -97,6 +103,7 @@ final class AdminSettingsController
                 'deleteDataOnUninstall' => false,
             ],
             'topicFormFields' => TopicFormFields::defaults(),
+            'viewCounts'      => TopicViewService::SHOW_EVERYONE,
         ];
     }
 }

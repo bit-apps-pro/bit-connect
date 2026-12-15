@@ -27,6 +27,7 @@ use BitApps\BitConnect\Services\TopicCreationService;
 use BitApps\BitConnect\Services\TopicModerationService;
 use BitApps\BitConnect\Services\TopicService;
 use BitApps\BitConnect\Services\TopicTaxonomies;
+use BitApps\BitConnect\Services\TopicViewService;
 use InvalidArgumentException;
 use WP_Post;
 
@@ -62,7 +63,7 @@ final class TopicController
         $filters = [
             'numberposts' => $perPage,
             'paged'       => $page,
-            'orderby'     => $sortBy === TopicService::ORDER_VOTES ? TopicService::ORDER_VOTES : 'date',
+            'orderby'     => \in_array($sortBy, [TopicService::ORDER_VOTES, TopicViewService::ORDER_VIEWS], true) ? $sortBy : 'date',
             'order'       => ($sortBy === 'oldest') ? 'ASC' : 'DESC',
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Topics are filtered by taxonomy by design; there is no meta equivalent.
             'tax_query'        => $taxQuery,

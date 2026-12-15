@@ -2290,6 +2290,30 @@ return [
 
     'Profile sections' => __('Profile sections', 'bit-connect'),
 
-    'Period' => __('Period', 'bit-connect')
+    'Period' => __('Period', 'bit-connect'),
+
+    'View' => __('View', 'bit-connect'),
+
+    'Views' => __('Views', 'bit-connect'),
+
+    'View counts' => __('View counts', 'bit-connect'),
+
+    'Show view counts to' => __('Show view counts to', 'bit-connect'),
+
+    'Author and moderators' => __('Author and moderators', 'bit-connect'),
+
+    'Nobody' => __('Nobody', 'bit-connect'),
+
+    'All readers see the view count on each post.' => __('All readers see the view count on each post.', 'bit-connect'),
+
+    'Only the author of a post and the moderators see its view count.' => __('Only the author of a post and the moderators see its view count.', 'bit-connect'),
+
+    'Nobody sees the view counts. The forum continues to count views.' => __('Nobody sees the view counts. The forum continues to count views.', 'bit-connect'),
+
+    'A view is one person who opens a post. The forum counts each person one time each day.' => __('A view is one person who opens a post. The forum counts each person one time each day.', 'bit-connect'),
+
+    'Most viewed' => __('Most viewed', 'bit-connect'),
+
+    'All views on the posts that this member published.' => __('All views on the posts that this member published.', 'bit-connect')
 ];
 /* THIS IS THE END OF THE GENERATED FILE */

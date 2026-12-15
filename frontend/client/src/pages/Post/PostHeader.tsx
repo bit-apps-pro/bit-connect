@@ -9,6 +9,7 @@ import EditIcon from '@icons/EditIcon'
 import { pickThemedIcon, type ThemedIconMeta } from '@shared/theme/themed-icon'
 import EditedNote from '@utilities/edited-note'
 import UserLink from '@utilities/user-link'
+import ViewCount from '@utilities/view-count'
 import { App as AntApp, Button, Dropdown, Flex, type MenuProps, Modal, Select, Tag, Typography } from 'antd'
 import { useAtomValue } from 'jotai'
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
@@ -588,6 +589,11 @@ export default function PostHeader({
                 <LuClock className="bc-hidden bc-shrink-0 sm:bc-block" size="1.15em" />
                 <span className="bc-whitespace-nowrap">{postDate}</span>
               </Flex>
+
+              {/* Beside the date: both say something about the topic's
+                  reach, not its content. Absent when the forum does not show
+                  views. */}
+              <ViewCount className="bc-text-sm" views={post.views} />
 
               {/* Below xl only — from xl the rail carries the destinations
                   themselves, in a card under the author, and a button here

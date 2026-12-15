@@ -17,9 +17,17 @@ export interface TopicFormFieldsSettings {
   topicType: TopicFieldMode
 }
 
+/** Who sees how many times a post was read — see TopicViewService.php. */
+export type ViewCountVisibility = 'everyone' | 'nobody' | 'staff'
+
 export interface AdminSettings {
   topicAccess: TopicAccessSettings
   topicFormFields: TopicFormFieldsSettings
+  /**
+   * Read only to offer the "Most viewed" order, which needs "everyone". Each
+   * topic's own `views` already says whether this reader sees its count.
+   */
+  viewCounts: ViewCountVisibility
 }
 
 export interface AdminSettingsStore {

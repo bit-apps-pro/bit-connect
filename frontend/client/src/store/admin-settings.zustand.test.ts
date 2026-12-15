@@ -23,7 +23,8 @@ vi.mock('./data/admin-settings-api', async importActual => {
 
 const settings = {
   topicAccess: { comment: true, upvote: true },
-  topicFormFields: { topicType: 'optional' } as const
+  topicFormFields: { topicType: 'optional' } as const,
+  viewCounts: 'everyone' as const
 }
 
 beforeEach(() => {

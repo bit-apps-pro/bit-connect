@@ -1,7 +1,7 @@
 import getRequest from '@utils/request/get'
 import postRequest from '@utils/request/post'
 
-import { type AdminSettings, type TopicFieldMode } from '../admin-settings.type'
+import { type AdminSettings, type TopicFieldMode, type ViewCountVisibility } from '../admin-settings.type'
 
 const defaultSettings: AdminSettings = {
   topicAccess: {
@@ -10,13 +10,27 @@ const defaultSettings: AdminSettings = {
   },
   topicFormFields: {
     topicType: 'required'
-  }
+  },
+  // Nobody until the answer arrives, as the switches above are off: the
+  // "Most viewed" order appears when the forum says so, not before.
+  viewCounts: 'nobody'
 }
 
 const FIELD_MODES: ReadonlySet<unknown> = new Set<TopicFieldMode>(['hidden', 'optional', 'required'])
 
 function fieldMode(value: unknown, fallback: TopicFieldMode): TopicFieldMode {
   return FIELD_MODES.has(value) ? (value as TopicFieldMode) : fallback
+}
+
+const VIEW_COUNT_VISIBILITIES: ReadonlySet<unknown> = new Set<ViewCountVisibility>([
+  'everyone',
+  'nobody',
+  'staff'
+])
+
+// A server from before view counts sends nothing: it has no counts to show.
+function viewCounts(value: unknown): ViewCountVisibility {
+  return VIEW_COUNT_VISIBILITIES.has(value) ? (value as ViewCountVisibility) : 'nobody'
 }
 
 function normalizeAdminSettings(data: unknown): AdminSettings {
@@ -33,7 +47,8 @@ function normalizeAdminSettings(data: unknown): AdminSettings {
     },
     topicFormFields: {
       topicType: fieldMode(settingsData.topicFormFields?.topicType, defaultSettings.topicFormFields.topicType)
-    }
+    },
+    viewCounts: viewCounts(settingsData.viewCounts)
   }
 }
 

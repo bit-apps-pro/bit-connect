@@ -26,7 +26,13 @@ export interface UserInsights {
   breakdown: (InsightTerm & { count: number })[]
   period: InsightPeriod
   top_topics: InsightTopic[]
-  totals: { comments: number; topics: number; votes_received: number }
+  totals: {
+    comments: number
+    topics: number
+    /** On the posts published in the period; null when the reader does not see view counts. */
+    views?: null | number
+    votes_received: number
+  }
 }
 
 /**

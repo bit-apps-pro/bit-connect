@@ -2,7 +2,7 @@ import { request } from '@common/request'
 import { type ResponseType } from '@common/request/types'
 import { useQuery } from '@tanstack/react-query'
 
-import { type Settings, type TopicFieldMode } from '../shared/types'
+import { type Settings, type TopicFieldMode, type ViewCountVisibility } from '../shared/types'
 
 // Default/mock settings data
 const defaultSettings: Settings = {
@@ -15,13 +15,24 @@ const defaultSettings: Settings = {
   },
   topicFormFields: {
     topicType: 'required'
-  }
+  },
+  viewCounts: 'everyone'
 }
 
 const FIELD_MODES: ReadonlySet<unknown> = new Set<TopicFieldMode>(['hidden', 'optional', 'required'])
 
 function fieldMode(value: unknown, fallback: TopicFieldMode): TopicFieldMode {
   return FIELD_MODES.has(value) ? (value as TopicFieldMode) : fallback
+}
+
+const VIEW_COUNT_VISIBILITIES: ReadonlySet<unknown> = new Set<ViewCountVisibility>([
+  'everyone',
+  'nobody',
+  'staff'
+])
+
+function viewCounts(value: unknown): ViewCountVisibility {
+  return VIEW_COUNT_VISIBILITIES.has(value) ? (value as ViewCountVisibility) : defaultSettings.viewCounts
 }
 
 export default function useSettings() {
@@ -64,7 +75,8 @@ export default function useSettings() {
               settingsData.topicFormFields?.topicType,
               defaultSettings.topicFormFields.topicType
             )
-          }
+          },
+          viewCounts: viewCounts(settingsData.viewCounts)
         }
       }
       return defaultSettings

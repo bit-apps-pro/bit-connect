@@ -38,7 +38,7 @@ class UserInsightsService
      *
      * @return array{
      *     period:string,
-     *     totals:array{topics:int, votes_received:int, comments:int},
+     *     totals:array{topics:int, votes_received:int, comments:int, views:null|int},
      *     top_topics:array<int, array>,
      *     breakdown:array<int, array{term_id:int, name:string, color:null|string, count:int}>
      * }
@@ -55,6 +55,11 @@ class UserInsightsService
                 'topics'         => $this->countTopics($userId, $since),
                 'votes_received' => $this->countVotesReceived($userId, $since),
                 'comments'       => $this->countComments($userId, $since),
+                // All time only, and null when this reader does not see view
+                // counts. See countViews().
+                'views' => $period === 'all' && TopicViewService::isVisibleForAuthor($userId)
+                    ? $this->countViews($userId)
+                    : null,
             ],
             'top_topics' => $this->topTopics($userId, $since),
             'breakdown'  => $this->breakdown($userId, $since),
@@ -143,6 +148,32 @@ class UserInsightsService
                 $userId,
                 PostTypes::BIT_CONNECT->value,
                 $since
+            )
+        );
+    }
+
+    /**
+     * All views on the member's published topics.
+     *
+     * For "all time" only. A view total is one number for each topic, with no
+     * record of when each view came, so it cannot say how many views came in
+     * the last 30 days. Filtered by the topic's date instead, it would show 0
+     * for a member whose older posts people read this week.
+     */
+    private function countViews(int $userId): int
+    {
+        $wpdbPosts = Connection::prop('posts');
+        $wpdbPostmeta = Connection::prop('postmeta');
+
+        return (int) Connection::get_var(
+            Connection::prepare(
+                "SELECT COALESCE(SUM(CAST(pm.meta_value AS UNSIGNED)), 0) FROM {$wpdbPosts} p
+                 INNER JOIN {$wpdbPostmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s
+                 WHERE p.post_author = %d AND p.post_type = %s AND p.post_status = 'publish'"
+                 . self::heldBack('p.ID'),
+                TopicViewService::META_VIEW_COUNT,
+                $userId,
+                PostTypes::BIT_CONNECT->value
             )
         );
     }

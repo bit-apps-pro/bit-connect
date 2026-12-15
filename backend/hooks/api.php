@@ -32,6 +32,7 @@ use BitApps\BitConnect\Http\Controller\SeoSettingsController;
 use BitApps\BitConnect\Http\Controller\TaxonomyController;
 use BitApps\BitConnect\Http\Controller\TopicController;
 use BitApps\BitConnect\Http\Controller\TopicModerationController;
+use BitApps\BitConnect\Http\Controller\TopicViewController;
 use BitApps\BitConnect\Http\Controller\UserManagementController;
 use BitApps\BitConnect\Http\Controller\UserProfileController;
 use BitApps\BitConnect\Http\Controller\UserStatsController;
@@ -114,6 +115,10 @@ Route::get('activity-log/actions', [ActivityLogController::class, 'actions']);
 // Votes. Topics only — this plugin has no route for voting on a reply.
 Route::post('posts/{id}/vote', [VoteController::class, 'togglePostVote']);
 Route::get('posts/{id}/votes', [VoteController::class, 'getPostVotes']);
+
+// A reader opened the topic. Sent by the browser, because a cached page
+// cannot count anyone; see TopicViewService.
+Route::post('posts/{id}/view', [TopicViewController::class, 'record']);
 
 Route::get('taxonomies', [TaxonomyController::class, 'getTaxonomies']);
 
