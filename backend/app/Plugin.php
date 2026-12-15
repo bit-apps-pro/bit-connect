@@ -65,19 +65,6 @@ final class Plugin
     }
 
     /**
-     * Load the translations from the plugin's own `languages/` folder.
-     *
-     * WordPress loads a translation from `wp-content/languages/plugins/` without
-     * this call, but it does not look in the plugin folder. This call also fires
-     * `load_textdomain`, where a translation plugin (for example Loco Translate)
-     * adds the files from its own custom folder.
-     */
-    public static function loadTextDomain(): void
-    {
-        load_plugin_textdomain(Config::SLUG, false, \dirname(Config::get('BASENAME')) . '/languages');
-    }
-
-    /**
      * Load the plugin.
      */
     public function loaded()
@@ -85,7 +72,6 @@ final class Plugin
         Hooks::doAction('bit_connect_loaded');
         new PreInitHookProvider();
 
-        Hooks::addAction('init', [self::class, 'loadTextDomain'], 1);
         Hooks::addAction('init', [$this, 'registerProviders'], 8);
 
         // After `init:11`, where another plugin adds its capabilities to
