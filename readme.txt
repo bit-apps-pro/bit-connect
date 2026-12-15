@@ -238,7 +238,7 @@ The plugin counts one view for each person who opens a post, one time each day. 
 * Fixed: on WordPress 7.2, the admin screens of the plugin show again. Before, they were blank. The portal was not affected.
 
 = 1.2.1 (December 7, 2026) =
-* Security: a member can attach only their own uploads to a comment or a post. Before, a member could use a comment edit to delete a file of another user. Reported by: viethoang2508.
+* Security: a member can attach only their own uploads to a comment or a post. Before, a member could use a comment edit to delete a file of another user.
 * Fixed: when a member edits a comment, its paragraphs and lists stay. Before, the edit joined all the text into one line.
 * Fixed: you can save a comment edit that changes only the attached files.
 * Fixed: when a comment is deleted, the daily cleanup of unused uploads removes its files.
