@@ -147,7 +147,7 @@ class Head
                 'pluginSlug'        => Config::SLUG,
                 'uploadBaseUrl'     => Config::get('UPLOAD_BASE_URL'),
                 'version'           => Config::VERSION,
-                'lang'              => get_locale(),
+                'lang'              => determine_locale(),
                 'currentUserAvatar' => get_avatar_url(get_current_user_id()),
                 // The admin app needs these to decide where to land. Its root
                 // route is the dashboard, which answers to bit_connect_forum_manage — a
