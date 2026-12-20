@@ -105,9 +105,14 @@ export default function InsightsOverview({
     colorOf.get(term.term_id) ?? term.color ?? FALLBACK_COLORS[0]
 
   const topicTotal = totals?.topics ?? 0
-  // A number only for "All time", and only where the forum shows this reader
-  // view counts (UserInsightsService::countViews).
+  // A number only where the forum shows this reader view counts
+  // (UserInsightsService). All time reads each post's total; a dated period
+  // reads the views counted on each day.
   const showViews = typeof totals?.views === 'number'
+  const viewsHint =
+    insights?.period === 'all'
+      ? __('All views on the posts that this member published.')
+      : __('Views in this period on the posts that this member published.')
 
   return (
     <div
@@ -137,7 +142,7 @@ export default function InsightsOverview({
         />
         {showViews && (
           <StatTile
-            hint={__('All views on the posts that this member published.')}
+            hint={viewsHint}
             icon={<LuEye size={16} />}
             isLoading={isLoading}
             label={__('Views')}

@@ -28,6 +28,12 @@ class WpdbDouble
 
     public $users = 'wp_users';
 
+    public $terms = 'wp_terms';
+
+    public $term_taxonomy = 'wp_term_taxonomy';
+
+    public $term_relationships = 'wp_term_relationships';
+
     /**
      * Set by the Notification double on every insert, which is where deliver()
      * reads the new row's id from — the model's own return says nothing about
@@ -146,6 +152,18 @@ class WpdbDouble
         }
 
         return $GLOBALS['__wpdb_get_var'] ?? null;
+    }
+
+    /**
+     * @param mixed $query
+     *
+     * @return array<int, object>
+     */
+    public function get_results($query)
+    {
+        $GLOBALS['__wpdb_calls'][] = ['method' => 'get_results', 'query' => $query];
+
+        return $GLOBALS['__wpdb_get_results'] ?? [];
     }
 
     /**

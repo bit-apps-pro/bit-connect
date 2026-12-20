@@ -5991,6 +5991,10 @@ msgstr ""
 msgid "All views on the posts that this member published."
 msgstr ""
 
+#: backend/i18n/frontend-strings.php:2319
+msgid "Views in this period on the posts that this member published."
+msgstr ""
+
 #: backend/blocks/portal/block.json
 msgctxt "block title"
 msgid "Bit Connect"

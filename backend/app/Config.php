@@ -34,7 +34,7 @@ class Config
 
     public const VERSION = '1.2.3';
 
-    public const DB_VERSION = '1.0.0';
+    public const DB_VERSION = '1.0.1';
 
     /**
      * Must match the `Requires PHP` and `Requires at least` headers in

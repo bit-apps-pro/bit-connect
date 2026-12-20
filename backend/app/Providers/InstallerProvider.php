@@ -129,6 +129,7 @@ final class InstallerProvider
             'Bit_Connect_Reports',
             'Bit_Connect_Follows',
             'Bit_Connect_Notifications',
+            'Bit_Connect_ViewDays',
             // Data only: marks earlier forum uploads so the Media Library
             // leaves them out (ForumUploadsInLibrary).
             'Bit_Connect_MarkPortalUploads',
@@ -157,6 +158,7 @@ final class InstallerProvider
             'Bit_Connect_Reports',
             'Bit_Connect_Follows',
             'Bit_Connect_Notifications',
+            'Bit_Connect_ViewDays',
         ];
 
         return [

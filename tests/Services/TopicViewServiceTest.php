@@ -268,6 +268,30 @@ final class TopicViewServiceTest extends TestCase
         $this->assertSame(2, (int) $GLOBALS['__wp_post_meta'][self::TOPIC][TopicViewService::META_VIEW_COUNT]);
     }
 
+    /**
+     * Each counted view also goes to the topic's row for today, which the
+     * profile's dated periods read. A view that does not count writes no row.
+     */
+    public function testACountedViewIsAddedToTodaysRow(): void
+    {
+        $GLOBALS['__wpdb_calls'] = [];
+
+        TopicViewService::record($this->topic(), self::READER, self::BROWSER);
+        TopicViewService::record($this->topic(), self::READER, self::BROWSER);
+
+        $inserts = array_values(array_filter(
+            $GLOBALS['__wpdb_calls'],
+            static fn ($call) => str_contains((string) $call['query'], 'wp_bit_connect_view_days')
+        ));
+
+        $this->assertCount(1, $inserts);
+        $this->assertStringContainsString(
+            '(' . self::TOPIC . ", '" . gmdate('Y-m-d') . "', 1)",
+            $inserts[0]['query']
+        );
+        $this->assertStringContainsString('ON DUPLICATE KEY UPDATE views = views + 1', $inserts[0]['query']);
+    }
+
     public function testTheAuthorsOwnViewIsNotCounted(): void
     {
         $this->assertFalse(TopicViewService::record($this->topic(), self::AUTHOR, self::BROWSER));
