@@ -224,7 +224,7 @@ The plugin counts one view for each person who opens a post, one time each day. 
 
 == Changelog ==
 
-= 1.2.4 =
+= 1.2.4 (December 20, 2026) =
 * New: on a member profile, the number of views shows for the last 7 days, 30 days and 12 months. Before, it showed for all time only.
 * The plugin counts the views of each day from this update. Earlier views show in "All time" only.
 * Fixed: on a member profile, the icons and the labels of the totals fit in their boxes on smaller screens.
