@@ -1934,6 +1934,13 @@ if (!function_exists('is_user_logged_in')) {
     }
 }
 
+if (!function_exists('esc_sql')) {
+    function esc_sql($data)
+    {
+        return addslashes((string) $data);
+    }
+}
+
 if (!function_exists('wp_verify_nonce')) {
     /**
      * Accepts only the token $GLOBALS['__wp_valid_nonce'] names, for the action

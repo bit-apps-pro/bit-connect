@@ -31,7 +31,8 @@ final class Bit_Connect_MarkPortalUploads extends Migration
         $posts = Connection::wpPrefix() . 'posts';
         $postmeta = Connection::wpPrefix() . 'postmeta';
         $commentmeta = Connection::wpPrefix() . 'commentmeta';
-        $usermeta = Connection::wpPrefix() . 'usermeta';
+        // One table for the whole network, so never the site's own prefix.
+        $usermeta = Connection::prop('usermeta');
         $mark = $this->quote(UploadClaims::PORTAL_META);
 
         $ids = (array) Connection::get_col(
@@ -43,7 +44,12 @@ final class Bit_Connect_MarkPortalUploads extends Migration
         $ids = array_merge(
             $ids,
             (array) Connection::get_col(
-                "SELECT meta_value FROM `{$usermeta}` WHERE meta_key IN ('bit_connect_avatar_id', 'bit_connect_cover_id')"
+                // The ids are network-wide but attachments belong to one site.
+                // The portal stores a picture in its member's name, so the author
+                // tells it from another site's file with the same id.
+                "SELECT a.ID FROM `{$usermeta}` u
+                 INNER JOIN `{$posts}` a ON a.ID = CAST(u.meta_value AS UNSIGNED) AND a.post_author = u.user_id
+                 WHERE u.meta_key IN ('bit_connect_avatar_id', 'bit_connect_cover_id') AND a.post_type = 'attachment'"
             )
         );
 

@@ -28,6 +28,8 @@ class WpdbDouble
 
     public $users = 'wp_users';
 
+    public $usermeta = 'wp_usermeta';
+
     public $terms = 'wp_terms';
 
     public $term_taxonomy = 'wp_term_taxonomy';
@@ -152,6 +154,18 @@ class WpdbDouble
         }
 
         return $GLOBALS['__wpdb_get_var'] ?? null;
+    }
+
+    /**
+     * @param mixed $query
+     *
+     * @return array<int, mixed>
+     */
+    public function get_col($query)
+    {
+        $GLOBALS['__wpdb_calls'][] = ['method' => 'get_col', 'query' => $query];
+
+        return [];
     }
 
     /**
