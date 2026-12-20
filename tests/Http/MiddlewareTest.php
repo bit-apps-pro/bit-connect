@@ -9,6 +9,7 @@ use BitApps\BitConnect\Enum\Capabilities;
 use BitApps\BitConnect\Http\Middleware\AdminCheckerMiddleware;
 use BitApps\BitConnect\Http\Middleware\LoggedInMiddleware;
 use BitApps\BitConnect\Http\Middleware\NonceCheckerMiddleware;
+use BitApps\BitConnect\Http\Middleware\RestNonceHeaderMiddleware;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +32,36 @@ final class MiddlewareTest extends TestCase
         $GLOBALS['__wp_caps'] = [];
         $GLOBALS['__wp_current_user_id'] = 0;
 
-        unset($GLOBALS['__wp_valid_nonce'], $GLOBALS['__wp_valid_nonce_action']);
+        unset($GLOBALS['__wp_valid_nonce'], $GLOBALS['__wp_valid_nonce_action'], $_SERVER['HTTP_X_WP_NONCE'], $_GET['_wpnonce']);
+    }
+
+    // -----------------------------------------------------------------------
+    // Which GET request may change data
+    // -----------------------------------------------------------------------
+
+    public function testAScriptWithTheRestNonceInItsHeaderIsLetThrough(): void
+    {
+        $GLOBALS['__wp_valid_nonce'] = 'token';
+        $GLOBALS['__wp_valid_nonce_action'] = 'wp_rest';
+        $_SERVER['HTTP_X_WP_NONCE'] = 'token';
+
+        $this->assertTrue((new RestNonceHeaderMiddleware())->handle(new Request()));
+    }
+
+    public function testALinkIsRefusedEvenWithTheNonceInItsAddress(): void
+    {
+        $GLOBALS['__wp_valid_nonce'] = 'token';
+        $_GET['_wpnonce'] = 'token';
+
+        $this->assertNotTrue((new RestNonceHeaderMiddleware())->handle(new Request()));
+    }
+
+    public function testAWrongNonceInTheHeaderIsRefused(): void
+    {
+        $GLOBALS['__wp_valid_nonce'] = 'token';
+        $_SERVER['HTTP_X_WP_NONCE'] = 'other';
+
+        $this->assertNotTrue((new RestNonceHeaderMiddleware())->handle(new Request()));
     }
 
     // -----------------------------------------------------------------------

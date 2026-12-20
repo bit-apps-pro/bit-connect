@@ -14,6 +14,7 @@ use BitApps\BitConnect\Deps\BitApps\WPKit\Http\Router\Router;
 use BitApps\BitConnect\Enum\Taxonomies;
 use BitApps\BitConnect\Http\RestNoCache;
 use BitApps\BitConnect\Http\RestPermission;
+use BitApps\BitConnect\Plugin;
 use BitApps\BitConnect\Services\AdminAccessService;
 use BitApps\BitConnect\Services\AvatarService;
 use BitApps\BitConnect\Services\DashboardCache;
@@ -260,6 +261,7 @@ class HookProvider
         $registered = true;
 
         $router = new Router(RequestType::API, Config::SLUG, 'v1');
+        $router->setMiddlewares(Plugin::instance()->middlewares());
 
         include $file;
         $router->register();

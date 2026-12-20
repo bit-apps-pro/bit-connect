@@ -2,7 +2,9 @@
 
 namespace BitApps\BitConnect\Tests\Http;
 
+use BitApps\BitConnect\Plugin;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * Every route must be able to say no.
@@ -92,6 +94,53 @@ final class RouteAuthorizationTest extends TestCase
                 . "\n\nGive the action a Request whose authorize() checks a capability, attach middleware,"
                 . "\nor — if it really is public — add it to RouteAuthorizationTest::PUBLIC_ROUTES with a reason."
         );
+    }
+
+    /**
+     * An interface from before 1.1.0 deletes over GET. A link or a prefetch can
+     * send a GET too, so those routes must ask for the nonce header.
+     */
+    public function testDeleteOverGetNeedsTheNonceHeader(): void
+    {
+        $found = [];
+
+        foreach (self::parseRoutes(\dirname(__DIR__, 2) . '/backend/hooks/api.php') as $route) {
+            if ($route['action'] === 'delete' && str_contains($route['path'], '-delete/')) {
+                $found[$route['method'] . ' ' . $route['path']] = $route['middleware'];
+            }
+        }
+
+        ksort($found);
+
+        $this->assertSame(
+            [
+                'GET comments-delete/{id}'  => ['restNonce'],
+                'GET topics-delete/{id}'    => ['restNonce'],
+                'POST comments-delete/{id}' => [],
+                'POST topics-delete/{id}'   => [],
+            ],
+            $found
+        );
+    }
+
+    /**
+     * The router refuses a route whose middleware it does not know, with a 500.
+     */
+    public function testTheRouterKnowsEveryNamedMiddleware(): void
+    {
+        $root = \dirname(__DIR__, 2);
+        $known = (new ReflectionClass(Plugin::class))->newInstanceWithoutConstructor()->middlewares();
+
+        foreach (self::parseRoutes($root . '/backend/hooks/api.php') as $route) {
+            foreach ($route['middleware'] as $name) {
+                $this->assertArrayHasKey($name, $known, "{$route['path']} names an unknown middleware.");
+            }
+        }
+
+        $provider = (string) file_get_contents($root . '/backend/app/Providers/HookProvider.php');
+        $register = substr($provider, (int) strpos($provider, 'function registerApiRoutes'));
+
+        $this->assertMatchesRegularExpression('/new Router\(RequestType::API[^;]+;\s+\$router->setMiddlewares\(/', $register);
     }
 
     /**
