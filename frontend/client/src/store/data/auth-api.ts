@@ -44,9 +44,13 @@ export interface LoginPayload {
 
 export interface SignupPayload {
   display_name?: string
+  /** How long the form was open, in milliseconds. The server refuses a form filled too fast for a person. */
+  elapsed?: number
   email: string
   password: string
   username: string
+  /** The field no person sees. Only a script fills it. */
+  website?: string
 }
 
 export interface VerificationPending {
@@ -132,6 +136,12 @@ export async function signupApi(
     }
     if (payload.display_name) {
       cleanPayload.display_name = payload.display_name
+    }
+    if (payload.elapsed !== undefined) {
+      cleanPayload.elapsed = payload.elapsed
+    }
+    if (payload.website) {
+      cleanPayload.website = payload.website
     }
 
     const response = await post<SignupPayload, AuthUser | VerificationPending>('auth/signup', {

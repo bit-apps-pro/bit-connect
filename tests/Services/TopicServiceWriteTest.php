@@ -90,6 +90,11 @@ final class TopicServiceWriteTest extends TestCase
     public function testANewTopicIsPublishedUnlessToldOtherwise(): void
     {
         $this->assertSame('publish', $this->topics->createTopic(['post_title' => 'Hello'])['post_status']);
+
+        // A second topic straight away is what PostingRateLimiter refuses, and
+        // not what this test is about.
+        $GLOBALS['__wp_transients'] = [];
+
         $this->assertSame('draft', $this->topics->createTopic(['post_status' => 'draft', 'post_title' => 'Hello'])['post_status']);
     }
 

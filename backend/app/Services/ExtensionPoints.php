@@ -370,6 +370,32 @@ final class ExtensionPoints
     }
 
     /**
+     * Whether a new topic or comment is stored, held for approval or refused.
+     *
+     * This plugin has already compared the text with the two WordPress word
+     * lists (see ContentScreening) and passes its answer in. A listener — a
+     * spam service, a rule about links — returns 'allow', 'hold' or 'reject'.
+     * Any other answer keeps the one passed in.
+     *
+     * A held comment waits for approval, as it does when the site moderates
+     * all comments. This plugin has no queue for a held topic: a listener that
+     * holds topics does so itself when the topic is inserted, and 'hold' for a
+     * topic stores it.
+     *
+     * @param string $verdict 'allow', 'hold' or 'reject'
+     * @param string $context 'topic' or 'comment'
+     * @param int    $userId  the member who writes
+     * @param string $title   the topic's title; '' for a comment
+     * @param string $content the text as it will be stored
+     */
+    public static function contentVerdict(string $verdict, string $context, int $userId, string $title, string $content): string
+    {
+        $offered = Hooks::applyFilter('bit_connect_content_verdict', $verdict, $context, $userId, $title, $content);
+
+        return \in_array($offered, ['allow', 'hold', 'reject'], true) ? $offered : $verdict;
+    }
+
+    /**
      * How much a topic or a reply may hold — its length, its images and its
      * files — and how large one uploaded file may be.
      *

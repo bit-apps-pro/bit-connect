@@ -7,11 +7,14 @@ if (!defined('ABSPATH')) {
 }
 
 use BitApps\BitConnect\Deps\BitApps\WPKit\Http\Request\Request;
+use BitApps\BitConnect\Http\Rules\LengthAtMostRule;
 use BitApps\BitConnect\Services\AuthService;
 
 /**
  * Request input properties.
  *
+ * @property null|string $website
+ * @property null|int    $elapsed
  * @property null|string $username
  * @property string      $email
  * @property string      $password
@@ -35,6 +38,10 @@ final class RestSignupRequest extends Request
             'username' => ['nullable', 'string', 'sanitize:user', 'max:60'],
             'email'    => ['required', 'string', 'sanitize:email', 'max:100'],
             'password' => ['required', 'string', 'min:6'],
+            // The two signals SignupTrap reads: the field no person sees, and
+            // how long the form was open, in milliseconds.
+            'website' => ['nullable', 'string', new LengthAtMostRule(200)],
+            'elapsed' => ['nullable', 'integer'],
         ];
     }
 

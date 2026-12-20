@@ -30,6 +30,8 @@ final class TopicCreationService
 {
     private const HTTP_UNPROCESSABLE = 422;
 
+    private const HTTP_TOO_MANY = 429;
+
     private const HTTP_SERVER_ERROR = 500;
 
     private TopicService $topicService;
@@ -53,6 +55,15 @@ final class TopicCreationService
 
         if ($unknownType !== null) {
             return $unknownType;
+        }
+
+        // Asked here as well as in TopicService::createTopic(), which is where
+        // every route meets them: a refused topic must not leave the tags it
+        // suggested behind, and those are created on the next line.
+        $refused = self::refusal((string) $input['post_title'], (string) ($input['post_content'] ?? ''));
+
+        if ($refused !== null) {
+            return $refused;
         }
 
         $resolved = self::resolveTags($input['tags'] ?? []);
@@ -97,6 +108,8 @@ final class TopicCreationService
 
         try {
             $topic = $this->topicService->createTopic($topicData);
+        } catch (PostingRateExceeded $e) {
+            return new WP_Error('bit_connect_posting_rate', $e->getMessage(), ['status' => self::HTTP_TOO_MANY]);
         } catch (InvalidArgumentException $e) {
             return new WP_Error('bit_connect_topic_invalid', $e->getMessage(), ['status' => self::HTTP_UNPROCESSABLE]);
         }
@@ -109,6 +122,30 @@ final class TopicCreationService
         self::notifySuggestedTags($topic, $resolved['created']);
 
         return $topic;
+    }
+
+    /**
+     * Why the current member may not create this topic now: they write too
+     * fast, or the text has a word the site does not allow. Null when they may.
+     */
+    public static function refusal(string $title, string $content): ?WP_Error
+    {
+        $userId = get_current_user_id();
+        $tooFast = PostingRateLimiter::refusal(PostingRateLimiter::TOPIC, $userId);
+
+        if ($tooFast !== null) {
+            return new WP_Error('bit_connect_posting_rate', $tooFast, ['status' => self::HTTP_TOO_MANY]);
+        }
+
+        if (ContentScreening::verdict(ContentScreening::CONTEXT_TOPIC, $userId, $title, $content) === ContentScreening::REJECT) {
+            return new WP_Error(
+                'bit_connect_topic_invalid',
+                ContentScreening::rejectionMessage(),
+                ['status' => self::HTTP_UNPROCESSABLE]
+            );
+        }
+
+        return null;
     }
 
     /**
