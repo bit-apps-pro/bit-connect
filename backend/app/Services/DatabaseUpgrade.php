@@ -39,9 +39,9 @@ final class DatabaseUpgrade
      */
     public static function run(?callable $migrate = null): bool
     {
-        $from = (string) Config::getOption('db_version', '0');
+        $current = (string) Config::getOption('db_version', '0');
 
-        if (!version_compare($from, Config::DB_VERSION, '<') || get_transient(self::RETRY_TRANSIENT)) {
+        if (!version_compare($current, Config::DB_VERSION, '<') || get_transient(self::RETRY_TRANSIENT)) {
             return false;
         }
 
@@ -65,10 +65,9 @@ final class DatabaseUpgrade
 
             return true;
         } catch (Throwable $error) {
-            // The first migration stores the new version before the others run.
-            // Put the old one back, or the rest would never be tried again.
-            // WordPress has already logged the database error.
-            Config::updateOption('db_version', $from, true);
+            // The last migration stores the new version, so the old one is
+            // still there and the list runs again after the wait. WordPress has
+            // already logged the database error.
             set_transient(self::RETRY_TRANSIENT, 1, self::RETRY_AFTER);
 
             return false;
