@@ -36,7 +36,7 @@ function StatTile({
       <div className="bc-flex bc-items-center bc-gap-2.5">
         <span
           aria-hidden="true"
-          className="bc-flex bc-h-8 bc-w-8 bc-items-center bc-justify-center bc-rounded-md bc-bg-primary/10 bc-text-primary"
+          className="bc-flex bc-h-8 bc-w-8 bc-shrink-0 bc-items-center bc-justify-center bc-rounded-md bc-bg-primary/10 bc-text-primary"
         >
           {icon}
         </span>
@@ -120,7 +120,7 @@ export default function InsightsOverview({
       className={`bc-flex bc-flex-col bc-gap-4 bc-transition-opacity ${isFetching && !isLoading ? 'bc-opacity-60' : ''}`}
     >
       <div
-        className={`bc-grid bc-grid-cols-1 bc-gap-3 ${showViews ? 'sm:bc-grid-cols-2 xl:bc-grid-cols-4' : 'sm:bc-grid-cols-3'}`}
+        className={`bc-grid bc-grid-cols-1 bc-gap-3 ${showViews ? 'sm:bc-grid-cols-2 2xl:bc-grid-cols-4' : 'sm:bc-grid-cols-3'}`}
       >
         <StatTile
           icon={<LuPencilLine size={16} />}
