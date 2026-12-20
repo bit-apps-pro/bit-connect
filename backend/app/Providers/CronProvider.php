@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 use BitApps\BitConnect\Deps\BitApps\WPKit\Hooks\Hooks;
 use BitApps\BitConnect\Services\AuthService;
 use BitApps\BitConnect\Services\NotificationDigest;
+use BitApps\BitConnect\Services\TopicViewService;
 use BitApps\BitConnect\Services\UploadClaims;
 
 /**
@@ -48,6 +49,9 @@ final class CronProvider
     /** Registrations whose verification link expired unopened (AuthService). */
     public const REGISTRATION_CLEANUP_HOOK = 'bit_connect_registration_cleanup';
 
+    /** Rows of view_days older than any dated period (TopicViewService). */
+    public const VIEW_DAYS_CLEANUP_HOOK = 'bit_connect_view_days_cleanup';
+
     /**
      * Wires the callbacks and makes sure both events exist.
      */
@@ -57,6 +61,7 @@ final class CronProvider
         Hooks::addAction(self::CLEANUP_HOOK, [NotificationDigest::class, 'cleanup']);
         Hooks::addAction(self::UPLOAD_CLEANUP_HOOK, [UploadClaims::class, 'cleanup']);
         Hooks::addAction(self::REGISTRATION_CLEANUP_HOOK, [AuthService::class, 'sweepPendingRegistrations']);
+        Hooks::addAction(self::VIEW_DAYS_CLEANUP_HOOK, [TopicViewService::class, 'pruneDays']);
 
         self::schedule();
     }
@@ -86,6 +91,10 @@ final class CronProvider
         if (!wp_next_scheduled(self::REGISTRATION_CLEANUP_HOOK)) {
             wp_schedule_event(time() + DAY_IN_SECONDS, 'daily', self::REGISTRATION_CLEANUP_HOOK);
         }
+
+        if (!wp_next_scheduled(self::VIEW_DAYS_CLEANUP_HOOK)) {
+            wp_schedule_event(time() + DAY_IN_SECONDS, 'daily', self::VIEW_DAYS_CLEANUP_HOOK);
+        }
     }
 
     /**
@@ -101,5 +110,6 @@ final class CronProvider
         wp_clear_scheduled_hook(self::CLEANUP_HOOK);
         wp_clear_scheduled_hook(self::UPLOAD_CLEANUP_HOOK);
         wp_clear_scheduled_hook(self::REGISTRATION_CLEANUP_HOOK);
+        wp_clear_scheduled_hook(self::VIEW_DAYS_CLEANUP_HOOK);
     }
 }

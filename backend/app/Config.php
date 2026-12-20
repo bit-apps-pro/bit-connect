@@ -32,9 +32,9 @@ class Config
 
     public const PORTAL_PAGE_POST_TYPE = 'bit_connect_portal';
 
-    public const VERSION = '1.2.3';
+    public const VERSION = '1.2.4';
 
-    public const DB_VERSION = '1.0.0';
+    public const DB_VERSION = '1.0.1';
 
     /**
      * Must match the `Requires PHP` and `Requires at least` headers in

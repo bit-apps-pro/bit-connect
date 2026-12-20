@@ -11,7 +11,6 @@ if (!defined('ABSPATH')) {
 use BitApps\BitConnect\Deps\BitApps\WPDatabase\QueryBuilder;
 use BitApps\BitConnect\Deps\BitApps\WPKit\Hooks\Hooks;
 use BitApps\BitConnect\Deps\BitApps\WPKit\Http\RequestType;
-use BitApps\BitConnect\Deps\BitApps\WPKit\Migration\MigrationHelper;
 use BitApps\BitConnect\Deps\BitApps\WPKit\Utils\Capabilities;
 use BitApps\BitConnect\Http\Middleware\AdminCheckerMiddleware;
 use BitApps\BitConnect\Http\Middleware\AdminNonceCheckerMiddleware;
@@ -21,6 +20,7 @@ use BitApps\BitConnect\Providers\HookProvider;
 use BitApps\BitConnect\Providers\InstallerProvider;
 use BitApps\BitConnect\Providers\PreInitHookProvider;
 use BitApps\BitConnect\Services\CapabilityService;
+use BitApps\BitConnect\Services\DatabaseUpgrade;
 use BitApps\BitConnect\Services\TermMetaKeys;
 use BitApps\BitConnect\Views\HtmlTagModifier;
 use BitApps\BitConnect\Views\Layout;
@@ -127,12 +127,11 @@ final class Plugin
 
     public static function maybeMigrateDB()
     {
+        // On any request, not only an administrator's. See DatabaseUpgrade.
+        DatabaseUpgrade::run();
+
         if (!Capabilities::check('manage_options')) {
             return;
-        }
-
-        if (version_compare(Config::getOption('db_version'), Config::DB_VERSION, '<')) {
-            MigrationHelper::migrate(InstallerProvider::migration());
         }
 
         // Both outside the version gate on purpose. Neither capability change

@@ -29,7 +29,10 @@ export interface UserInsights {
   totals: {
     comments: number
     topics: number
-    /** On the posts published in the period; null when the reader does not see view counts. */
+    /**
+     * Views in the period on the member's published posts (all time: each
+     * post's total); null when the reader does not see view counts.
+     */
     views?: null | number
     votes_received: number
   }

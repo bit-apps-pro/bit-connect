@@ -51,6 +51,11 @@ use WP_Query;
  * lock, two requests at the same moment both see "not yet": the same view
  * counts twice, or the topic gets two rows and every later view adds to both.
  *
+ * Each counted view is also added to the topic's row for today in the
+ * view_days table (addToDay()), so the profile can count the views in a
+ * period. The total stays in post meta: lists and sorting read it at no extra
+ * query.
+ *
  * Not counted: the topic's own author, a topic with a status other than
  * COUNTED_STATUSES (a hidden topic is read only by its author and the
  * moderators), a request that says it comes from a crawler, and a reader past
@@ -72,6 +77,16 @@ final class TopicViewService
 
     /** Key in the admin_settings option. */
     public const SETTING_KEY = 'viewCounts';
+
+    /** Table, after the site prefix, that holds the views of each day. */
+    public const DAYS_TABLE = Config::VAR_PREFIX . 'view_days';
+
+    /**
+     * Days of rows that view_days keeps. The longest dated period on the
+     * profile is twelve months from the first day of a month: 366 days at
+     * most, so some days more.
+     */
+    public const DAYS_KEPT = 400;
 
     /** `sortBy` value for most views first. */
     public const ORDER_VIEWS = 'views';
@@ -192,8 +207,31 @@ final class TopicViewService
         }
 
         self::increment($postId);
+        self::addToDay($postId);
 
         return true;
+    }
+
+    /**
+     * Deletes the rows of view_days that no dated period reads. Runs from the
+     * daily cron (CronProvider).
+     */
+    public static function pruneDays(): void
+    {
+        $cutoff = wp_date('Y-m-d', time() - self::DAYS_KEPT * DAY_IN_SECONDS);
+
+        Connection::query(
+            Connection::prepare(
+                'DELETE FROM ' . self::daysTable() . ' WHERE day < %s',
+                $cutoff
+            )
+        );
+    }
+
+    /** The view_days table with the site prefix. */
+    public static function daysTable(): string
+    {
+        return Connection::prop('prefix') . self::DAYS_TABLE;
     }
 
     /**
@@ -451,6 +489,26 @@ final class TopicViewService
         }
 
         wp_cache_delete($postId, 'post_meta');
+    }
+
+    /**
+     * Adds one to the topic's row for today, on the site's calendar.
+     *
+     * One statement: the primary key (post_id, day) makes the first view of a
+     * day an insert and each later view an update, with no lock. A failure
+     * here (for example, the table is not there yet) loses the dated view
+     * only. The total is already counted.
+     */
+    private static function addToDay(int $postId): void
+    {
+        Connection::query(
+            Connection::prepare(
+                'INSERT INTO ' . self::daysTable() . ' (post_id, day, views) VALUES (%d, %s, 1)
+                 ON DUPLICATE KEY UPDATE views = views + 1',
+                $postId,
+                wp_date('Y-m-d')
+            )
+        );
     }
 
     /**

@@ -55,10 +55,9 @@ class UserInsightsService
                 'topics'         => $this->countTopics($userId, $since),
                 'votes_received' => $this->countVotesReceived($userId, $since),
                 'comments'       => $this->countComments($userId, $since),
-                // All time only, and null when this reader does not see view
-                // counts. See countViews().
-                'views' => $period === 'all' && TopicViewService::isVisibleForAuthor($userId)
-                    ? $this->countViews($userId)
+                // Null when this reader does not see view counts.
+                'views' => TopicViewService::isVisibleForAuthor($userId)
+                    ? ($period === 'all' ? $this->countViews($userId) : $this->countViewsSince($userId, $period))
                     : null,
             ],
             'top_topics' => $this->topTopics($userId, $since),
@@ -153,12 +152,37 @@ class UserInsightsService
     }
 
     /**
-     * All views on the member's published topics.
+     * Views in a dated period on the member's published topics, from the
+     * view_days table (TopicViewService::addToDay()).
      *
-     * For "all time" only. A view total is one number for each topic, with no
-     * record of when each view came, so it cannot say how many views came in
-     * the last 30 days. Filtered by the topic's date instead, it would show 0
-     * for a member whose older posts people read this week.
+     * Dated by the view, not by the topic: an old topic that people read this
+     * week counts. The day is the site's date, so the period starts on the
+     * same day as SiteCalendar's. Views from before the table existed are in
+     * the all-time total only.
+     */
+    private function countViewsSince(int $userId, string $period): int
+    {
+        $wpdbPosts = Connection::prop('posts');
+        $days = TopicViewService::daysTable();
+
+        return (int) Connection::get_var(
+            Connection::prepare(
+                "SELECT COALESCE(SUM(d.views), 0) FROM {$days} d
+                 INNER JOIN {$wpdbPosts} p ON p.ID = d.post_id
+                 WHERE p.post_author = %d AND p.post_type = %s AND p.post_status = 'publish'
+                   AND d.day >= %s" . self::heldBack('p.ID'),
+                $userId,
+                PostTypes::BIT_CONNECT->value,
+                SiteCalendar::bucketStarts($period)[0]->format('Y-m-d')
+            )
+        );
+    }
+
+    /**
+     * All views on the member's published topics, from each topic's total.
+     *
+     * Not from view_days: the total also holds the views from before that
+     * table existed.
      */
     private function countViews(int $userId): int
     {
