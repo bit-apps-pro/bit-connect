@@ -4,7 +4,7 @@ Tags: community, forum, discussion, feedback, roadmap
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -223,6 +223,11 @@ One, described under *External Services* above: the Bit Apps API, which is conta
 The plugin counts one view for each person who opens a post, one time each day. It does not count the author of the post or search engine crawlers. To find a repeat view from a guest, the plugin keeps a salted hash of the guest's IP address and a random browser ID for one day. It does not keep the IP address. The browser ID is stored in the browser's local storage. It is not a cookie and it does not identify the person. In Settings > Posts, you can show view counts to everyone, to the author and moderators only, or to nobody.
 
 == Changelog ==
+
+= 1.2.5 =
+* Fixed: an update always finishes. Before, if the server stopped the first request after an update, the views for a period stayed at 0. This update repairs those sites.
+* Fixed: after an update from a version before 1.1.0, you can delete posts and comments in a page that the browser or a page cache kept.
+* Fixed: on a multisite network, an update does not cause a database error on a sub-site.
 
 = 1.2.4 (December 20, 2026) =
 * New: on a member profile, the number of views shows for the last 7 days, 30 days and 12 months. Before, it showed for all time only.
