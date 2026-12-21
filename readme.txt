@@ -224,7 +224,7 @@ The plugin counts one view for each person who opens a post, one time each day. 
 
 == Changelog ==
 
-= 1.2.5 =
+= 1.2.5 (December 21, 2026) =
 * Fixed: an update always finishes. Before, if the server stopped the first request after an update, the views for a period stayed at 0. This update repairs those sites.
 * Fixed: after an update from a version before 1.1.0, you can delete posts and comments in a page that the browser or a page cache kept.
 * Fixed: on a multisite network, an update does not cause a database error on a sub-site.
