@@ -18,6 +18,7 @@ use BitApps\BitConnect\Model\Vote;
 use BitApps\BitConnect\Services\Events\EventPayload;
 use BitApps\BitConnect\Services\Events\Events;
 use BitApps\BitConnect\Services\Events\TopicPublication;
+use InvalidArgumentException;
 use WP_Comment;
 use WP_Post;
 use WP_Query;
@@ -428,7 +429,20 @@ class TopicService
         $userId = $userId ?: get_current_user_id();
 
         // Here rather than in a request, so every route that creates a topic
-        // meets it — including ones another plugin registers.
+        // meets them — including ones another plugin registers.
+        PostingRateLimiter::assertAllowed(PostingRateLimiter::TOPIC, $userId);
+
+        $verdict = ContentScreening::verdict(
+            ContentScreening::CONTEXT_TOPIC,
+            $userId,
+            (string) ($data['post_title'] ?? ''),
+            (string) ($data['post_content'] ?? '')
+        );
+
+        if ($verdict === ContentScreening::REJECT) {
+            throw new InvalidArgumentException(esc_html(ContentScreening::rejectionMessage()));
+        }
+
         PostingLimits::assertWithin(
             'topic',
             (string) ($data['post_content'] ?? ''),
@@ -462,6 +476,8 @@ class TopicService
         if (is_wp_error($postId) || !$postId) {
             return null;
         }
+
+        PostingRateLimiter::consume(PostingRateLimiter::TOPIC, $userId);
 
         // Set taxonomy terms if provided
         if (isset($data['topic_types'])) {

@@ -18,6 +18,7 @@ use BitApps\BitConnect\Services\AuthService;
 use BitApps\BitConnect\Services\Events\Events;
 use BitApps\BitConnect\Services\PermissionService;
 use BitApps\BitConnect\Services\ProfileSlugService;
+use BitApps\BitConnect\Services\SignupTrap;
 use WP_Error;
 use WP_User;
 
@@ -103,6 +104,14 @@ final class AuthApiController
         }
 
         AuthRateLimiter::consume(AuthRateLimiter::SIGNUP, $email);
+
+        // After the attempt is counted, so a script that keeps being caught
+        // also runs out of attempts.
+        $trapped = SignupTrap::refusal($request->website ?? null, $request->elapsed ?? null);
+
+        if ($trapped !== null) {
+            return Response::error($trapped)->httpStatus(422);
+        }
 
         $rawUsername = $request->username
             ? (string) $request->username

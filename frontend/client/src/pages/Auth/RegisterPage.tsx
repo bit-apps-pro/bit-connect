@@ -3,7 +3,7 @@ import usePageTitle from '@common/hooks/usePageTitle'
 import { externalRegisterUrl } from '@utils/auth-urls'
 import { routePath } from '@utils/route-path'
 import { Alert, Button, Form, Input, Result } from 'antd'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { LuMailCheck, LuUserPlus, LuUserX } from 'react-icons/lu'
 import { Link, useSearchParams } from 'react-router'
 
@@ -18,6 +18,7 @@ interface RegisterFormValues {
   email: string
   password: string
   password_confirm: string
+  website?: string
 }
 
 export default function RegisterPage() {
@@ -35,6 +36,10 @@ export default function RegisterPage() {
   } = useAuthStore()
 
   useLeaveWhenSignedIn(isLoggedIn, redirectTo)
+
+  // When the form opened. The server refuses a form filled faster than a
+  // person can type.
+  const [openedAt] = useState(() => Date.now())
 
   // Custom-URL mode sends sign-ups to the site's own page; the resolver always
   // yields a reachable URL, falling back to the WordPress registration URL.
@@ -103,9 +108,11 @@ export default function RegisterPage() {
     try {
       await signup({
         display_name: values.display_name || username,
+        elapsed: Date.now() - openedAt,
         email: values.email,
         password: values.password,
-        username
+        username,
+        website: values.website
       })
     } catch {
       // error is set in the store
@@ -185,6 +192,13 @@ export default function RegisterPage() {
         >
           <Input.Password autoComplete="new-password" placeholder={__('Repeat your password')} />
         </Form.Item>
+
+        {/* No person sees or reaches this field; a script that fills every input does. */}
+        <div aria-hidden="true" className="bc-sr-only">
+          <Form.Item name="website" noStyle>
+            <Input autoComplete="off" data-1p-ignore data-lpignore="true" tabIndex={-1} />
+          </Form.Item>
+        </div>
 
         <Form.Item className="bc-mb-3">
           <Button

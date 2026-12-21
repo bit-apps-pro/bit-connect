@@ -85,6 +85,18 @@ final class CommentService
             throw new CommentRejected(esc_html($e->getMessage()), 422);
         }
 
+        $tooFast = PostingRateLimiter::refusal(PostingRateLimiter::COMMENT, get_current_user_id());
+
+        if ($tooFast !== null) {
+            throw new CommentRejected(esc_html($tooFast), 429);
+        }
+
+        $verdict = ContentScreening::verdict(ContentScreening::CONTEXT_COMMENT, get_current_user_id(), '', $content);
+
+        if ($verdict === ContentScreening::REJECT) {
+            throw new CommentRejected(esc_html(ContentScreening::rejectionMessage()), 422);
+        }
+
         if ($parentId > 0) {
             $parentComment = get_comment($parentId);
             if (!$parentComment || $parentComment->comment_post_ID != $postId) {
@@ -106,8 +118,9 @@ final class CommentService
         $currentUser = wp_get_current_user();
 
         // Honour the site's discussion setting: when comment moderation is on,
-        // hold new comments for approval instead of auto-publishing them.
-        $commentApproved = get_option('comment_moderation') ? 0 : 1;
+        // hold new comments for approval instead of auto-publishing them. A
+        // comment the screening held waits the same way.
+        $commentApproved = get_option('comment_moderation') || $verdict === ContentScreening::HOLD ? 0 : 1;
 
         $commentData = [
             'comment_post_ID'      => $postId,
@@ -128,6 +141,8 @@ final class CommentService
         if (!$commentId) {
             throw new CommentRejected('Failed to create comment.', 500);
         }
+
+        PostingRateLimiter::consume(PostingRateLimiter::COMMENT, (int) $currentUser->ID);
 
         if (!empty($attachments)) {
             update_comment_meta($commentId, '_bit_connect_comment_attachments', $attachments);
