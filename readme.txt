@@ -228,6 +228,7 @@ The plugin counts one view for each person who opens a post, one time each day. 
 * Fixed: an update always finishes. Before, if the server stopped the first request after an update, the views for a period stayed at 0. This update repairs those sites.
 * Fixed: after an update from a version before 1.1.0, you can delete posts and comments in a page that the browser or a page cache kept.
 * Fixed: on a multisite network, an update does not cause a database error on a sub-site.
+* Fixed: if the plugin updates while a member has the portal open, the portal reloads when the member opens another page. Before, the page was blank. This applies to updates after 1.2.5.
 
 = 1.2.4 (December 20, 2026) =
 * New: on a member profile, the number of views shows for the last 7 days, 30 days and 12 months. Before, it showed for all time only.

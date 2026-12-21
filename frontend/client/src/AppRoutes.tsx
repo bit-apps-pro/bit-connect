@@ -5,6 +5,7 @@ import TopicArchive from '@pages/topics/archive'
 import { useAppEssentials } from '@plugin-commons/utils/useAppEssentials'
 import MotionProvider from '@shared/motion/motion-provider'
 import useApplyTheme from '@shared/theme/use-apply-theme'
+import PageErrorBoundary from '@utilities/page-error-boundary'
 import { externalLoginUrl } from '@utils/auth-urls'
 import { layerInlineThemeStyles } from '@utils/layer-inline-theme-styles'
 import { routePath } from '@utils/route-path'
@@ -233,6 +234,7 @@ export default function AppRoutes() {
         <NotifyContext.Provider value={notifyContextValue}>
           {contextHolderNotification}
           <VerifyEmailRedirect />
+          <PageErrorBoundary path={pathname}>
           <Routes>
             {/* Auth routes (outside layout) */}
             <Route element={<Suspense><Login /></Suspense>} path="/login" />
@@ -254,6 +256,7 @@ export default function AppRoutes() {
               ))}
             </Route>
           </Routes>
+          </PageErrorBoundary>
         </NotifyContext.Provider>
         </MotionProvider>
         </AntApp>
