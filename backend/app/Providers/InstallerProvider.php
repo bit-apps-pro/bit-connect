@@ -120,7 +120,6 @@ final class InstallerProvider
     public static function migration()
     {
         $migrations = [
-            'Bit_Connect_PluginOptions',
             'Bit_Connect_Votes',
             'Bit_Connect_ActivityLog',
             // After the table it reads, and last of the activity pair: it
@@ -136,6 +135,10 @@ final class InstallerProvider
             // Data only: dates the stage of topics from before the date was
             // kept (StageHistoryService).
             'Bit_Connect_StageDates',
+            // Last: it stores the versions that mark the list as done. A
+            // request that the server stops before this line leaves the old
+            // versions, and the next request starts the list again.
+            'Bit_Connect_PluginOptions',
         ];
 
         return [

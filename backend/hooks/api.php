@@ -53,6 +53,10 @@ Route::post('topics', [TopicController::class, 'create']);
 Route::get('topics/{id}', [TopicController::class, 'get']);
 Route::post('topics/{id}', [TopicController::class, 'update']);
 Route::post('topics-delete/{id}', [TopicController::class, 'delete']);
+// Before 1.1.0 the portal deleted over GET, and a browser or a page cache can
+// still hold that interface after an update. Only with the nonce header, which a
+// link or a prefetch cannot send.
+Route::get('topics-delete/{id}', [TopicController::class, 'delete'])->middleware('restNonce');
 // Off the `topics/` prefix on purpose — `topics/{id}` would swallow it.
 Route::get('topic-slug-check', [TopicController::class, 'slugCheck']);
 Route::get('topic-types-used', [TopicController::class, 'typesUsed']);
@@ -62,6 +66,8 @@ Route::get('posts/{id}/comments', [CommentController::class, 'getByPost']);
 Route::post('posts/{id}/comments', [CommentController::class, 'create']);
 Route::post('comments/{id}', [CommentController::class, 'update']);
 Route::post('comments-delete/{id}', [CommentController::class, 'delete']);
+// For the same reason as `topics-delete`.
+Route::get('comments-delete/{id}', [CommentController::class, 'delete'])->middleware('restNonce');
 
 // The editor's "@" picker. A read of the member list, so it sits with the
 // composer it serves rather than under the public `users/` routes below — those

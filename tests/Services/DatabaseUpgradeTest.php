@@ -3,6 +3,7 @@
 namespace BitApps\BitConnect\Tests\Services;
 
 use BitApps\BitConnect\Config;
+use BitApps\BitConnect\Providers\InstallerProvider;
 use BitApps\BitConnect\Services\DatabaseUpgrade;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -62,15 +63,10 @@ final class DatabaseUpgradeTest extends TestCase
         $this->assertFalse($this->lockWasReleased());
     }
 
-    /**
-     * The first migration stores the new version before the others run, so a
-     * failure after it has to put the old version back.
-     */
     public function testAFailureIsCaughtAndTriedAgainLater(): void
     {
         $failing = function (): void {
             ++$this->runs;
-            $GLOBALS['__wp_options'][self::VERSION_OPTION] = Config::DB_VERSION;
 
             throw new RuntimeException('CREATE command denied');
         };
@@ -87,6 +83,32 @@ final class DatabaseUpgradeTest extends TestCase
 
         $this->assertTrue(DatabaseUpgrade::run($this->migration()));
         $this->assertSame(Config::DB_VERSION, $GLOBALS['__wp_options'][self::VERSION_OPTION]);
+    }
+
+    /**
+     * The server can stop a request at any line, and then no catch block runs.
+     * The stored versions must not say "done" while a table is still missing:
+     * neither an update nor a new activation would create it after that.
+     */
+    public function testTheVersionsAreStoredAfterAllOtherMigrations(): void
+    {
+        $migrations = InstallerProvider::migration()['migrations'];
+
+        $this->assertSame('Bit_Connect_PluginOptions', end($migrations));
+        $this->assertSame(1, \count(array_keys($migrations, 'Bit_Connect_PluginOptions', true)));
+        $this->assertContains('Bit_Connect_ViewDays', $migrations);
+    }
+
+    /**
+     * 1.2.4 stored 1.0.1 first, so a stopped request left a site with that
+     * version and no view_days table. Such a site must run the list again.
+     */
+    public function testASiteThatStoppedHalfwayIn124RunsTheListAgain(): void
+    {
+        $GLOBALS['__wp_options'][self::VERSION_OPTION] = '1.0.1';
+
+        $this->assertTrue(DatabaseUpgrade::run($this->migration()));
+        $this->assertSame(1, $this->runs);
     }
 
     private function migration(): callable

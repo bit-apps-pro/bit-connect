@@ -16,6 +16,7 @@ use BitApps\BitConnect\Http\Middleware\AdminCheckerMiddleware;
 use BitApps\BitConnect\Http\Middleware\AdminNonceCheckerMiddleware;
 use BitApps\BitConnect\Http\Middleware\LoggedInMiddleware;
 use BitApps\BitConnect\Http\Middleware\NonceCheckerMiddleware;
+use BitApps\BitConnect\Http\Middleware\RestNonceHeaderMiddleware;
 use BitApps\BitConnect\Providers\HookProvider;
 use BitApps\BitConnect\Providers\InstallerProvider;
 use BitApps\BitConnect\Providers\PreInitHookProvider;
@@ -87,6 +88,7 @@ final class Plugin
     {
         return [
             'nonce'      => NonceCheckerMiddleware::class,
+            'restNonce'  => RestNonceHeaderMiddleware::class,
             'adminNonce' => AdminNonceCheckerMiddleware::class,
             'isAdmin'    => AdminCheckerMiddleware::class,
             'isLoggedIn' => LoggedInMiddleware::class,
